@@ -1,0 +1,19 @@
+{
+  "name": "kupi-mk-root",
+  "version": "1.0.0",
+  "description": "Kupi.mk - Македонска E-Commerce Платформа",
+  "scripts": {
+    "install-all": "cd backend && npm install && cd ../frontend && npm install",
+    "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm start\"",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm start",
+    "setup": "npm run install-all",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^7.6.0"
+  },
+  "keywords": ["ecommerce", "macedonia", "local", "products", "react", "nodejs"],
+  "author": "",
+  "license": "MIT"
+}
