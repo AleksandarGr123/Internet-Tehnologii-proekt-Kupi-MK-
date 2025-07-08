@@ -57,9 +57,9 @@ sudo service postgresql start
 sudo -u postgres psql
 
 # Во PostgreSQL shell:
-CREATE USER kupi_user WITH PASSWORD 'kupi123';
-CREATE DATABASE kupi_mk OWNER kupi_user;
-GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO kupi_user;
+CREATE USER admin WITH PASSWORD 'password123';
+CREATE DATABASE kupi_mk OWNER admin;
+GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO admin;
 \q
 ```
 
@@ -73,9 +73,9 @@ net start postgresql-x64-13
 psql -U postgres
 
 # Во PostgreSQL shell:
-CREATE USER kupi_user WITH PASSWORD 'kupi123';
-CREATE DATABASE kupi_mk OWNER kupi_user;
-GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO kupi_user;
+CREATE USER admin WITH PASSWORD 'password123';
+CREATE DATABASE kupi_mk OWNER admin;
+GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO admin;
 \q
 ```
 

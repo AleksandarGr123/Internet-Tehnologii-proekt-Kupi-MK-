@@ -1,5 +1,5 @@
 -- Database setup script for Kupi.mk
--- Run this after creating the database and user
+-- Run this after creating the database and user (admin/password123)
 
 -- Create users table
 CREATE TABLE IF NOT EXISTS users (
