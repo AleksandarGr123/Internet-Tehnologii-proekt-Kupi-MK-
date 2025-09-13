@@ -15,19 +15,29 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
+  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  crossOriginEmbedderPolicy: false,
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "http://localhost:3000", "http://localhost:5000"],
+      imgSrc: ["'self'", "data:", "*"],
       styleSrc: ["'self'", "'unsafe-inline'", "https:"],
       fontSrc: ["'self'", "https:", "data:"],
+      connectSrc: ["'self'", "*"],
     },
   },
 }));
+// Debug middleware to log CORS requests
+app.use((req, res, next) => {
+  console.log(`🌐 Request from: ${req.headers.origin || 'no origin'} to ${req.url}`);
+  next();
+});
+
+// Simple CORS - allow all origins
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  origin: '*', // Allow all origins
+  credentials: false, // Set to false when using wildcard
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 app.use(express.json());
@@ -60,9 +70,10 @@ app.use('*', (req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
 
-app.listen(PORT, async () => {
+app.listen(PORT, '0.0.0.0', async () => {
   console.log(`🚀 Kupi.mk server running on port ${PORT}`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
+  console.log(`📡 Server accessible at: http://localhost:${PORT} and http://192.168.100.162:${PORT}`);
   
   // Connect to database
   await connectDB();

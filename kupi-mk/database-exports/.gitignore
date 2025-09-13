@@ -1,0 +1,5 @@
+# Track only the latest export for easy sharing
+database-export-*.sql
+
+# Keep the latest export for team sharing
+!latest-export.sql
