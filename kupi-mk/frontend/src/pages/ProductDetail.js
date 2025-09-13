@@ -8,6 +8,25 @@ const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [showShareMessage, setShowShareMessage] = useState(false);
+
+  const copyProductLink = () => {
+    const productUrl = window.location.href;
+    navigator.clipboard.writeText(productUrl).then(() => {
+      setShowShareMessage(true);
+      setTimeout(() => setShowShareMessage(false), 3000);
+    }).catch(() => {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = productUrl;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setShowShareMessage(true);
+      setTimeout(() => setShowShareMessage(false), 3000);
+    });
+  };
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -168,6 +187,19 @@ const ProductDetail = () => {
               <button className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
                 Пораќај преку WhatsApp
               </button>
+              
+              <button 
+                onClick={copyProductLink}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2"
+              >
+                📋 Сподели линк
+              </button>
+              
+              {showShareMessage && (
+                <div className="text-center p-3 bg-green-100 text-green-800 rounded-lg">
+                  ✅ Линкот е копиран!
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -229,7 +229,65 @@ router.delete('/:id', auth, async (req, res) => {
       return res.status(404).json({ message: 'Product not found or unauthorized' });
     }
 
-    res.json({ message: 'Product deleted successfully' });
+    res.json({ message: 'Product deactivated successfully' });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Reactivate product (requires authentication and ownership)
+router.patch('/:id/reactivate', auth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const sellerId = req.user.userId;
+
+    const reactivatedProduct = await pool.query(
+      'UPDATE products SET is_active = true WHERE id = $1 AND seller_id = $2 RETURNING *',
+      [id, sellerId]
+    );
+
+    if (reactivatedProduct.rows.length === 0) {
+      return res.status(404).json({ message: 'Product not found or unauthorized' });
+    }
+
+    res.json({ message: 'Product reactivated successfully' });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Permanently delete product (requires authentication and ownership)
+router.delete('/:id/permanent', auth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const sellerId = req.user.userId;
+
+    // First check if the product exists and belongs to the user
+    const productCheck = await pool.query(
+      'SELECT * FROM products WHERE id = $1 AND seller_id = $2',
+      [id, sellerId]
+    );
+
+    if (productCheck.rows.length === 0) {
+      return res.status(404).json({ message: 'Product not found or unauthorized' });
+    }
+
+    // Check if product is deactivated (safety check)
+    if (productCheck.rows[0].is_active) {
+      return res.status(400).json({ message: 'Cannot permanently delete an active product. Deactivate it first.' });
+    }
+
+    // Permanently delete the product
+    const deletedProduct = await pool.query(
+      'DELETE FROM products WHERE id = $1 AND seller_id = $2 RETURNING *',
+      [id, sellerId]
+    );
+
+    res.json({ message: 'Product permanently deleted successfully' });
 
   } catch (err) {
     console.error(err);

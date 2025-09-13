@@ -1,0 +1,49 @@
+{
+  "name": "kupi-mk-workspace",
+  "version": "1.0.0",
+  "description": "Kupi.mk E-commerce Platform - Development Workspace",
+  "scripts": {
+    "install:all": "npm run install:backend && npm run install:frontend",
+    "install:backend": "cd kupi-mk/backend && npm install",
+    "install:frontend": "cd kupi-mk/frontend && npm install",
+    "start": "npm run start:backend & npm run start:frontend",
+    "start:backend": "cd kupi-mk/backend && npm run dev",
+    "start:frontend": "cd kupi-mk/frontend && cross-env HOST=0.0.0.0 npm start",
+    "stop": "npm run stop:windows || npm run stop:unix",
+    "stop:windows": "taskkill /f /im node.exe",
+    "stop:unix": "pkill -f 'npm run dev' && pkill -f 'npm start'",
+    "build": "cd kupi-mk/frontend && npm run build",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd kupi-mk/backend && npm test",
+    "test:frontend": "cd kupi-mk/frontend && npm test",
+    "lint": "npm run lint:backend && npm run lint:frontend",
+    "lint:backend": "cd kupi-mk/backend && npm run lint",
+    "lint:frontend": "cd kupi-mk/frontend && npm run lint",
+    "dev": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+    "clean": "npm run clean:backend && npm run clean:frontend",
+    "clean:backend": "cd kupi-mk/backend && rm -rf node_modules package-lock.json",
+    "clean:frontend": "cd kupi-mk/frontend && rm -rf node_modules package-lock.json",
+    "setup": "npm run install:all && echo Setup complete! Run 'npm run dev' to start the development servers."
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AleksandarGr123/IT_project.git"
+  },
+  "keywords": [
+    "ecommerce",
+    "react",
+    "nodejs",
+    "postgresql",
+    "macedonia"
+  ],
+  "author": "Aleksandar",
+  "license": "MIT"
+}

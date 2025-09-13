@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
 import api from '../services/api';
@@ -25,10 +25,9 @@ const EditProduct = () => {
 
   useEffect(() => {
     fetchCategories();
-    loadProduct();
-  }, [id, fetchCategories]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const loadProduct = async () => {
+  const loadProduct = useCallback(async () => {
     try {
       const response = await api.get(`/products/${id}`);
       const product = response.data;
@@ -49,7 +48,11 @@ const EditProduct = () => {
       setErrors(['Failed to load product']);
       setLoadingProduct(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    loadProduct();
+  }, [loadProduct]);
 
   const handleChange = (e) => {
     setFormData({

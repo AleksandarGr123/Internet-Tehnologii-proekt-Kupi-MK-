@@ -25,15 +25,45 @@ const Profile = () => {
   };
 
   const handleDeleteProduct = async (productId, productTitle) => {
-    if (window.confirm(`Дали сте сигурни дека сакате да го избришете производот "${productTitle}"?`)) {
+    if (window.confirm(`Дали сте сигурни дека сакате да го деактивирате производот "${productTitle}"? (може да се реактивира подоцна)`)) {
       try {
         await api.delete(`/products/${productId}`);
         // Refresh the products list
         fetchUserProducts();
-        alert('Производот е успешно избришан!');
+        alert('Производот е успешно деактивиран!');
       } catch (error) {
-        console.error('Error deleting product:', error);
-        alert('Грешка при бришење на производот');
+        console.error('Error deactivating product:', error);
+        alert('Грешка при деактивирање на производот');
+      }
+    }
+  };
+
+  const handleReactivateProduct = async (productId, productTitle) => {
+    if (window.confirm(`Дали сте сигурни дека сакате да го реактивирате производот "${productTitle}"?`)) {
+      try {
+        await api.patch(`/products/${productId}/reactivate`);
+        // Refresh the products list
+        fetchUserProducts();
+        alert('Производот е успешно реактивиран!');
+      } catch (error) {
+        console.error('Error reactivating product:', error);
+        alert('Грешка при реактивирање на производот');
+      }
+    }
+  };
+
+  const handlePermanentDelete = async (productId, productTitle) => {
+    if (window.confirm(`⚠️ ПРЕДУПРЕДУВАЊЕ: Дали сте сигурни дека сакате ТРАЈНО да го избришете производот "${productTitle}"? Оваа акција НЕ МОЖЕ да се врати!`)) {
+      if (window.confirm('Последно предупредување: Производот ќе биде трајно избришан. Продолжи?')) {
+        try {
+          await api.delete(`/products/${productId}/permanent`);
+          // Refresh the products list
+          fetchUserProducts();
+          alert('Производот е трајно избришан!');
+        } catch (error) {
+          console.error('Error permanently deleting product:', error);
+          alert('Грешка при трајно бришење на производот');
+        }
       }
     }
   };
@@ -181,12 +211,29 @@ const Profile = () => {
                     >
                       ✏️
                     </button>
-                    <button 
-                      onClick={() => handleDeleteProduct(product.id, product.title)}
-                      className="flex-1 bg-red-600 text-white px-2 py-1.5 rounded text-xs hover:bg-red-700 transition-colors"
-                    >
-                      🗑️
-                    </button>
+                    {product.is_active ? (
+                      <button 
+                        onClick={() => handleDeleteProduct(product.id, product.title)}
+                        className="flex-1 bg-red-600 text-white px-2 py-1.5 rounded text-xs hover:bg-red-700 transition-colors"
+                      >
+                        🚫
+                      </button>
+                    ) : (
+                      <>
+                        <button 
+                          onClick={() => handleReactivateProduct(product.id, product.title)}
+                          className="flex-1 bg-green-600 text-white px-2 py-1.5 rounded text-xs hover:bg-green-700 transition-colors"
+                        >
+                          ✅
+                        </button>
+                        <button 
+                          onClick={() => handlePermanentDelete(product.id, product.title)}
+                          className="flex-1 bg-red-800 text-white px-2 py-1.5 rounded text-xs hover:bg-red-900 transition-colors"
+                        >
+                          🗑️
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

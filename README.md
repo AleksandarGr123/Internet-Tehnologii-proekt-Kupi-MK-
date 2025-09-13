@@ -40,6 +40,35 @@
 
 ## 🚀 Инсталација и поставување
 
+### Автоматски старт (препорачано)
+
+#### Windows кориснници:
+```cmd
+# Користете Batch script
+start-servers-windows.bat
+
+# Или PowerShell script
+powershell -ExecutionPolicy Bypass -File start-servers-windows.ps1
+```
+
+#### Linux/MacOS кориснници:
+```bash
+chmod +x start-servers.sh
+./start-servers.sh
+```
+
+#### VS Code Tasks (сите платформи):
+1. Отворете го проектот во VS Code
+2. Притиснете `Ctrl+Shift+P` (Windows/Linux) или `Cmd+Shift+P` (Mac)
+3. Пишете "Tasks: Run Task"
+4. Изберете:
+   - "Install Backend Dependencies" (еднаш)
+   - "Install Frontend Dependencies" (еднаш)
+   - "Start Backend Server"
+   - "Start Frontend Server"
+
+### Рачен старт
+
 ### 1. Clone на репозиториумот
 ```bash
 git clone https://github.com/yourusername/kupi-mk.git
@@ -48,7 +77,31 @@ cd kupi-mk
 
 ### 2. Поставување на базата на податоци
 
-#### За Linux/Mac:
+#### 🚀 Автоматски начин (Windows)
+
+За Windows кориснници, најлесно е да го користите автоматскиот скрипт:
+
+```cmd
+# Стартувајте го скриптот од root директориумот на проектот
+setup-database-windows.bat
+
+# Или со PowerShell (препорачано)
+powershell -ExecutionPolicy Bypass -File setup-database-windows.ps1
+```
+
+Скриптот ќе:
+- Провери дали PostgreSQL е инсталиран
+- Креира база и корисник
+- Конфигурира .env фајл
+- Тестира врска со базата
+
+#### 📖 Детален водич
+
+За детални инструкции за инсталација на PostgreSQL на Windows, видете:
+**[WINDOWS_DATABASE_SETUP.md](WINDOWS_DATABASE_SETUP.md)**
+
+#### 🐧 Рачно поставување (Linux/Mac)
+
 ```bash
 # Стартувај PostgreSQL сервис
 sudo service postgresql start
@@ -57,17 +110,28 @@ sudo service postgresql start
 sudo -u postgres psql
 
 # Во PostgreSQL shell:
-CREATE USER admin WITH PASSWORD 'password123';
-CREATE DATABASE kupi_mk OWNER admin;
-GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO admin;
+CREATE DATABASE kupi_mk;
+CREATE USER kupi_user WITH PASSWORD 'kupi_password';
+GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO kupi_user;
 \q
 ```
 
-#### За Windows:
+#### 🪟 Рачно поставување (Windows)
+
 ```cmd
 # Отвори Command Prompt како Administrator
 # Стартувај PostgreSQL сервис (ако не е веќе стартуван)
-net start postgresql-x64-13
+net start postgresql-x64-15
+
+# Поврзи се со PostgreSQL
+psql -U postgres -h localhost
+
+# Во PostgreSQL shell:
+CREATE DATABASE kupi_mk;
+CREATE USER kupi_user WITH PASSWORD 'kupi_password';
+GRANT ALL PRIVILEGES ON DATABASE kupi_mk TO kupi_user;
+\q
+```
 
 # Поврзи се со psql
 psql -U postgres
