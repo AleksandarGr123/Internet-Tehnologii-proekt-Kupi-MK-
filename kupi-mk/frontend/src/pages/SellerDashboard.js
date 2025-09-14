@@ -219,7 +219,7 @@ const SellerDashboard = () => {
                                                 {formatDate(order.created_at)}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                                {parseFloat(order.total_amount || 0).toLocaleString('mk-MK')} ден.
+                                                {parseFloat(order.seller_total ?? order.total_amount ?? 0).toLocaleString('mk-MK')} ден.
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(order.status)}`}>
@@ -291,10 +291,10 @@ const SellerDashboard = () => {
                                                             <div>
                                                                 <h4 className="font-semibold text-gray-800 mb-2">Shipping Address</h4>
                                                                 <div className="bg-white p-3 rounded-md text-sm text-gray-700">
-                                                                    <p>{order.shipping_address.fullName}</p>
-                                                                    <p>{order.shipping_address.street}</p>
-                                                                    <p>{order.shipping_address.city}, {order.shipping_address.postalCode}</p>
-                                                                    <p>{order.shipping_address.country}</p>
+                                                                    <p>{order.shipping_address?.fullName}</p>
+                                                                    <p>{order.shipping_address?.street}</p>
+                                                                    <p>{order.shipping_address ? `${order.shipping_address.city || ''}${order.shipping_address.postalCode ? ', ' + order.shipping_address.postalCode : ''}` : ''}</p>
+                                                                    <p>{order.shipping_address?.country}</p>
                                                                 </div>
                                                             </div>
                                                         )}

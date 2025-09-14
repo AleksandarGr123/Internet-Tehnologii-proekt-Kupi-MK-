@@ -201,10 +201,10 @@ const Orders = () => {
                                             <div className="px-6 pb-6">
                                                 <h4 className="font-medium text-gray-800 mb-2">Shipping Address</h4>
                                                 <div className="text-sm text-gray-600">
-                                                    <p>{order.shipping_address.fullName}</p>
-                                                    <p>{order.shipping_address.street}</p>
-                                                    <p>{order.shipping_address.city}, {order.shipping_address.postalCode}</p>
-                                                    <p>{order.shipping_address.country}</p>
+                                                    <p>{order.shipping_address?.fullName}</p>
+                                                    <p>{order.shipping_address?.street}</p>
+                                                    <p>{order.shipping_address ? `${order.shipping_address.city || ''}${order.shipping_address.postalCode ? ', ' + order.shipping_address.postalCode : ''}` : ''}</p>
+                                                    <p>{order.shipping_address?.country}</p>
                                                 </div>
                                             </div>
                                         )}

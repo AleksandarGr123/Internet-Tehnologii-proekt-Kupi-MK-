@@ -156,9 +156,24 @@ router.get('/history', auth, async (req, res) => {
                     WHERE oi.order_id = $1
                     ORDER BY oi.created_at
                 `, [order.id]);
-                
+                // Parse shipping/billing address if stored as JSON string
+                let shipping = order.shipping_address;
+                let billing = order.billing_address;
+                try {
+                    if (typeof shipping === 'string') shipping = JSON.parse(shipping);
+                } catch (e) {
+                    // leave as-is
+                }
+                try {
+                    if (typeof billing === 'string') billing = JSON.parse(billing);
+                } catch (e) {
+                    // leave as-is
+                }
+
                 return {
                     ...order,
+                    shipping_address: shipping,
+                    billing_address: billing,
                     items: itemsResult.rows
                 };
             })
@@ -216,11 +231,18 @@ router.get('/:orderId', auth, async (req, res) => {
             WHERE oi.order_id = $1
             ORDER BY oi.created_at
         `, [orderId]);
-        
+        // Parse addresses if needed
+        let shipping = order.shipping_address;
+        let billing = order.billing_address;
+        try { if (typeof shipping === 'string') shipping = JSON.parse(shipping); } catch (e) {}
+        try { if (typeof billing === 'string') billing = JSON.parse(billing); } catch (e) {}
+
         res.json({
             success: true,
             order: {
                 ...order,
+                shipping_address: shipping,
+                billing_address: billing,
                 items: itemsResult.rows
             }
         });
@@ -390,9 +412,21 @@ router.get('/admin/all', auth, async (req, res) => {
             `, [order.id, sellerId]);
             
             // Combine base order row with its items
+            // Parse shipping/billing addresses
+            let shipping = order.shipping_address;
+            let billing = order.billing_address;
+            try { if (typeof shipping === 'string') shipping = JSON.parse(shipping); } catch (e) {}
+            try { if (typeof billing === 'string') billing = JSON.parse(billing); } catch (e) {}
+
+            // Compute seller-specific total for this order (only items belonging to this seller)
+            const sellerTotal = itemsResult.rows.reduce((sum, it) => sum + (parseFloat(it.price_at_time || 0) * (it.quantity || 0)), 0);
+
             orders.push({
                 ...order,
-                order_items: itemsResult.rows
+                shipping_address: shipping,
+                billing_address: billing,
+                order_items: itemsResult.rows,
+                seller_total: sellerTotal
             });
         }
         
