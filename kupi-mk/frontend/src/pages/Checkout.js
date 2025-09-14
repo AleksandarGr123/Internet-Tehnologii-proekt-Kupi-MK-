@@ -23,6 +23,15 @@ const Checkout = () => {
         notes: ''
     });
 
+    // Helper to format numbers as Macedonian denar (MKD)
+    const formatDen = (value) => {
+        try {
+            return new Intl.NumberFormat('mk-MK', { style: 'currency', currency: 'MKD', maximumFractionDigits: 2 }).format(value);
+        } catch (e) {
+            return `${value.toFixed(2)} den`;
+        }
+    };
+
     useEffect(() => {
         // If cart is empty, redirect to home
         if (!cartItems || cartItems.length === 0) {
@@ -289,7 +298,7 @@ const Checkout = () => {
                                     </div>
                                     
                                     <div className="text-right">
-                                        <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                                        <p className="font-medium">{formatDen(item.price * item.quantity)}</p>
                                     </div>
                                 </div>
                             ))}
@@ -298,7 +307,7 @@ const Checkout = () => {
                         <div className="border-t pt-4">
                             <div className="flex justify-between items-center mb-2">
                                 <span className="text-gray-600">Subtotal:</span>
-                                <span className="font-medium">${totalPrice.toFixed(2)}</span>
+                                <span className="font-medium">{formatDen(totalPrice)}</span>
                             </div>
                             
                             <div className="flex justify-between items-center mb-2">
@@ -308,7 +317,7 @@ const Checkout = () => {
                             
                             <div className="flex justify-between items-center text-lg font-bold border-t pt-2">
                                 <span>Total:</span>
-                                <span>${totalPrice.toFixed(2)}</span>
+                                <span>{formatDen(totalPrice)}</span>
                             </div>
                         </div>
                     </div>
