@@ -97,4 +97,9 @@ const createTables = async () => {
   }
 };
 
-module.exports = { pool, connectDB };
+module.exports = { 
+  pool, 
+  connectDB,
+  query: (text, params) => pool.query(text, params),
+  getClient: () => pool.connect()
+};

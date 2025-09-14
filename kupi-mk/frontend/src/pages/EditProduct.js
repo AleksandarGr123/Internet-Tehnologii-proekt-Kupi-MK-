@@ -255,7 +255,7 @@ const EditProduct = () => {
                 {existingImages.map((image, index) => (
                   <div key={index} className="relative">
                     <img
-                      src={`http://localhost:5000${image}`}
+                      src={`http://localhost:5001${image}`}
                       alt={`Existing ${index + 1}`}
                       className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
                     />

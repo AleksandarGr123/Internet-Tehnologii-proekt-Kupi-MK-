@@ -10,11 +10,11 @@ const ProductCard = ({ product }) => {
     
     // If it starts with /, add the backend URL
     if (imagePath.startsWith('/')) {
-      return `http://localhost:5000${imagePath}`;
+      return `http://localhost:5001${imagePath}`;
     }
     
     // Otherwise assume it's a relative path
-    return `http://localhost:5000/uploads/products/${imagePath}`;
+    return `http://localhost:5001/uploads/products/${imagePath}`;
   };
 
   const imageUrl = product.images && product.images.length > 0 

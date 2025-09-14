@@ -2,7 +2,7 @@
 const getServerBaseUrl = () => {
   // In production, use environment variable or default
   if (process.env.NODE_ENV === 'production') {
-    return process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5000';
+    return process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:5001';
   }
 
   // In development, automatically detect the correct IP
@@ -10,10 +10,10 @@ const getServerBaseUrl = () => {
   
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     // If accessing via localhost, use localhost for API too
-    return 'http://localhost:5000';
+    return 'http://localhost:5001';
   } else {
     // If accessing via network IP, use the same IP for API
-    return `http://${hostname}:5000`;
+    return `http://${hostname}:5001`;
   }
 };
 

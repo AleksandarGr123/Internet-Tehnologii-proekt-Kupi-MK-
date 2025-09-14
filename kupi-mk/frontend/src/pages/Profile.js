@@ -157,7 +157,7 @@ const Profile = () => {
                 <div className="aspect-w-16 aspect-h-9 bg-gray-200">
                   <img
                     src={product.images && product.images.length > 0 
-                      ? `http://localhost:5000${product.images[0]}` 
+                      ? `http://localhost:5001${product.images[0]}` 
                       : '/placeholder-image.jpg'
                     }
                     alt={product.title}

@@ -60,7 +60,7 @@ const ProductDetail = () => {
   const images = product.images && product.images.length > 0 
     ? product.images.map(img => {
         if (img.startsWith('http')) return img;
-        return img.startsWith('/') ? `http://localhost:5000${img}` : `http://localhost:5000/uploads/products/${img}`;
+        return img.startsWith('/') ? `http://localhost:5001${img}` : `http://localhost:5001/uploads/products/${img}`;
       })
     : ['/placeholder-image.svg'];
 
