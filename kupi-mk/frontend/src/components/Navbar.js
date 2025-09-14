@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import CartIcon from './CartIcon';
+import CartSidebar from './CartSidebar';
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -51,6 +54,9 @@ const Navbar = () => {
           <div className="flex items-center space-x-4">
             {isAuthenticated() ? (
               <>
+                {/* Cart Icon - only show when logged in */}
+                <CartIcon onClick={() => setIsCartOpen(true)} />
+                
                 <Link
                   to="/create-product"
                   className="btn-primary text-sm"
@@ -81,6 +87,19 @@ const Navbar = () => {
                     >
                       Мој профил
                     </Link>
+                    <Link
+                      to="/orders"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      Мои нарачки
+                    </Link>
+                    <Link
+                      to="/seller-dashboard"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      Продавач панел
+                    </Link>
+                    {/* Seller Dashboard: visible when logged in; shows seller-specific order management */}
                     <button
                       onClick={handleLogout}
                       className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
@@ -109,6 +128,12 @@ const Navbar = () => {
           </div>
         </div>
       </div>
+      
+      {/* Cart Sidebar */}
+      <CartSidebar 
+        isOpen={isCartOpen} 
+        onClose={() => setIsCartOpen(false)} 
+      />
     </nav>
   );
 };

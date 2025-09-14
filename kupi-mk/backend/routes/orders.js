@@ -3,6 +3,13 @@ const router = express.Router();
 const { pool } = require('../config/database');
 const { auth } = require('../middleware/auth');
 
+// =============================
+// Orders Routes
+// - Contains endpoints for creating orders, fetching history, and seller/admin views
+// - Important files: orders table, order_items table, products table, users table
+// - Authenticated routes use the `auth` middleware to attach `req.user.userId`
+// =============================
+
 // Create new order from cart (checkout)
 router.post('/checkout', auth, async (req, res) => {
     const client = await pool.connect();
@@ -10,7 +17,7 @@ router.post('/checkout', auth, async (req, res) => {
     try {
         await client.query('BEGIN');
         
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const { 
             shippingAddress, 
             billingAddress, 
@@ -118,12 +125,13 @@ router.post('/checkout', auth, async (req, res) => {
 // Get user's order history
 router.get('/history', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const offset = (page - 1) * limit;
         
-        const result = await pool.query(`
+        // Get orders with basic info
+        const ordersResult = await pool.query(`
             SELECT 
                 o.*,
                 COUNT(oi.id) as item_count
@@ -135,6 +143,27 @@ router.get('/history', auth, async (req, res) => {
             LIMIT $2 OFFSET $3
         `, [userId, limit, offset]);
         
+        // Get order items for each order
+        const ordersWithItems = await Promise.all(
+            ordersResult.rows.map(async (order) => {
+                const itemsResult = await pool.query(`
+                    SELECT 
+                        oi.*,
+                        p.title as product_title,
+                        p.images as product_images
+                    FROM order_items oi
+                    JOIN products p ON oi.product_id = p.id
+                    WHERE oi.order_id = $1
+                    ORDER BY oi.created_at
+                `, [order.id]);
+                
+                return {
+                    ...order,
+                    items: itemsResult.rows
+                };
+            })
+        );
+        
         // Get total count for pagination
         const countResult = await pool.query(
             'SELECT COUNT(*) FROM orders WHERE user_id = $1',
@@ -143,7 +172,7 @@ router.get('/history', auth, async (req, res) => {
         
         res.json({
             success: true,
-            orders: result.rows,
+            orders: ordersWithItems,
             pagination: {
                 page,
                 limit,
@@ -160,7 +189,7 @@ router.get('/history', auth, async (req, res) => {
 // Get specific order details
 router.get('/:orderId', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const orderId = req.params.orderId;
         
         // Get order details
@@ -216,15 +245,16 @@ router.put('/:orderId/status', auth, async (req, res) => {
             });
         }
         
-        // For now, only allow users to cancel their own pending orders
+        // For now, allow users to manage their own orders for testing
         // Later we can add role-based permissions for sellers/admins
-        const userId = req.user.id;
+        const userId = req.user.userId;
         
         if (status === 'cancelled') {
+            // Only allow cancelling pending or confirmed orders
             const result = await pool.query(`
                 UPDATE orders 
                 SET status = $1, updated_at = CURRENT_TIMESTAMP 
-                WHERE id = $2 AND user_id = $3 AND status = 'pending'
+                WHERE id = $2 AND user_id = $3 AND status IN ('pending', 'confirmed')
                 RETURNING *
             `, [status, orderId, userId]);
             
@@ -249,9 +279,25 @@ router.put('/:orderId/status', auth, async (req, res) => {
                 order: result.rows[0]
             });
         } else {
-            res.status(403).json({ 
-                success: false, 
-                message: 'Unauthorized to update order status' 
+            // Allow status progression for testing (normally this would be seller/admin only)
+            const result = await pool.query(`
+                UPDATE orders 
+                SET status = $1, updated_at = CURRENT_TIMESTAMP 
+                WHERE id = $2 AND user_id = $3
+                RETURNING *
+            `, [status, orderId, userId]);
+            
+            if (result.rows.length === 0) {
+                return res.status(404).json({ 
+                    success: false, 
+                    message: 'Order not found' 
+                });
+            }
+            
+            res.json({
+                success: true,
+                message: `Order status updated to ${status}`,
+                order: result.rows[0]
             });
         }
     } catch (error) {
@@ -263,7 +309,7 @@ router.put('/:orderId/status', auth, async (req, res) => {
 // Get order statistics (for dashboard)
 router.get('/stats/summary', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         
         const result = await pool.query(`
             SELECT 
@@ -283,6 +329,163 @@ router.get('/stats/summary', auth, async (req, res) => {
     } catch (error) {
         console.error('Error fetching order stats:', error);
         res.status(500).json({ success: false, message: 'Server error' });
+    }
+});
+
+// Admin/Seller endpoints
+// Get all orders (for seller dashboard) - only orders containing seller's products
+router.get('/admin/all', auth, async (req, res) => {
+    try {
+        const sellerId = req.user.userId;
+        
+        // First get the basic order information
+        // - We select orders that contain at least one product from this seller (`p.seller_id = $1`).
+        // - We aggregate product titles and the item count for quick overview in the dashboard.
+        // - Note: we avoid aggregating JSON blobs here to keep GROUP BY safe and portable across Postgres versions.
+        const ordersResult = await pool.query(`
+            SELECT DISTINCT
+                o.id,
+                o.user_id,
+                o.total_amount,
+                o.status,
+                o.shipping_address,
+                o.billing_address,
+                o.phone,
+                o.payment_method,
+                o.notes,
+                o.created_at,
+                o.updated_at,
+                u.first_name,
+                u.last_name,
+                u.email,
+                COUNT(oi.id) as item_count,
+                STRING_AGG(p.title, ', ') as product_titles
+            FROM orders o
+            INNER JOIN order_items oi ON o.id = oi.order_id
+            INNER JOIN products p ON oi.product_id = p.id
+            INNER JOIN users u ON o.user_id = u.id
+            WHERE p.seller_id = $1
+            GROUP BY o.id, o.user_id, o.total_amount, o.status, o.shipping_address, 
+                     o.billing_address, o.phone, o.payment_method, o.notes, 
+                     o.created_at, o.updated_at, u.first_name, u.last_name, u.email
+            ORDER BY o.created_at DESC
+        `, [sellerId]);
+        
+        // Then get order items for each order
+        // - We query order_items separately to fetch item-level details and a single image per product
+        // - This avoids grouping JSON columns and gives us full control over returned fields
+        const orders = [];
+        for (const order of ordersResult.rows) {
+            const itemsResult = await pool.query(`
+                SELECT 
+                    oi.id,
+                    oi.product_id,
+                    p.title as product_title,
+                    oi.quantity,
+                    oi.price_at_time,
+                    CASE WHEN p.images IS NOT NULL AND array_length(p.images, 1) > 0 THEN p.images[1] ELSE NULL END as image_url
+                FROM order_items oi
+                INNER JOIN products p ON oi.product_id = p.id
+                WHERE oi.order_id = $1 AND p.seller_id = $2
+            `, [order.id, sellerId]);
+            
+            // Combine base order row with its items
+            orders.push({
+                ...order,
+                order_items: itemsResult.rows
+            });
+        }
+        
+        res.json({
+            success: true,
+            orders: orders
+        });
+    } catch (error) {
+        console.error('Error fetching all orders:', error);
+        res.status(500).json({ success: false, message: 'Server error' });
+    }
+});
+
+// Update order status (for seller dashboard)
+router.put('/admin/:orderId/status', auth, async (req, res) => {
+    const client = await pool.connect();
+    
+    try {
+        await client.query('BEGIN');
+        
+        const { orderId } = req.params;
+        const { status } = req.body;
+        
+        if (!status) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Status is required' 
+            });
+        }
+        
+        // Validate status
+        const validStatuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Invalid status value' 
+            });
+        }
+        
+        // Get current order
+        const orderResult = await client.query(
+            'SELECT id, status, user_id FROM orders WHERE id = $1',
+            [orderId]
+        );
+        
+        if (orderResult.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ 
+                success: false, 
+                message: 'Order not found' 
+            });
+        }
+        
+        const currentOrder = orderResult.rows[0];
+        
+        // If cancelling order, restore stock
+        if (status === 'cancelled' && currentOrder.status !== 'cancelled') {
+            const orderItemsResult = await client.query(`
+                SELECT oi.product_id, oi.quantity
+                FROM order_items oi
+                WHERE oi.order_id = $1
+            `, [orderId]);
+            
+            for (const item of orderItemsResult.rows) {
+                await client.query(`
+                    UPDATE products 
+                    SET stock_quantity = stock_quantity + $1
+                    WHERE id = $2
+                `, [item.quantity, item.product_id]);
+            }
+        }
+        
+        // Update order status
+        await client.query(
+            'UPDATE orders SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            [status, orderId]
+        );
+        
+        await client.query('COMMIT');
+        
+        res.json({
+            success: true,
+            message: `Order status updated to ${status}`,
+            orderId: orderId,
+            newStatus: status
+        });
+        
+    } catch (error) {
+        await client.query('ROLLBACK');
+        console.error('Error updating order status:', error);
+        res.status(500).json({ success: false, message: 'Server error' });
+    } finally {
+        client.release();
     }
 });
 

@@ -6,7 +6,7 @@ const { auth } = require('../middleware/auth');
 // Get user's cart items
 router.get('/', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         
         const result = await pool.query(`
             SELECT 
@@ -42,7 +42,7 @@ router.get('/', auth, async (req, res) => {
 // Add item to cart
 router.post('/add', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const { productId, quantity = 1 } = req.body;
         
         if (!productId) {
@@ -121,7 +121,7 @@ router.post('/add', auth, async (req, res) => {
 // Update cart item quantity
 router.put('/update/:id', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const cartItemId = req.params.id;
         const { quantity } = req.body;
         
@@ -167,7 +167,7 @@ router.put('/update/:id', auth, async (req, res) => {
 // Remove item from cart
 router.delete('/remove/:id', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const cartItemId = req.params.id;
         
         const result = await pool.query(
@@ -193,16 +193,17 @@ router.delete('/remove/:id', auth, async (req, res) => {
 // Clear entire cart
 router.delete('/clear', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         
         const result = await pool.query(
-            'DELETE FROM cart_items WHERE user_id = $1 RETURNING COUNT(*)',
+            'DELETE FROM cart_items WHERE user_id = $1',
             [userId]
         );
         
         res.json({
             success: true,
-            message: 'Cart cleared successfully'
+            message: 'Cart cleared successfully',
+            deletedCount: result.rowCount
         });
     } catch (error) {
         console.error('Error clearing cart:', error);
@@ -213,7 +214,7 @@ router.delete('/clear', auth, async (req, res) => {
 // Get cart summary (total items and price)
 router.get('/summary', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         
         const result = await pool.query(`
             SELECT 

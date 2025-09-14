@@ -108,17 +108,18 @@ const initialState = {
 
 export const CartProvider = ({ children }) => {
     const [state, dispatch] = useReducer(cartReducer, initialState);
-    const { user, token } = useAuth();
+    const { user } = useAuth();
 
     // Load cart when user logs in
     useEffect(() => {
+        const token = localStorage.getItem('token');
         if (user && token) {
             loadCart();
         } else {
             // Clear cart when user logs out
             dispatch({ type: 'CLEAR_CART' });
         }
-    }, [user, token]);
+    }, [user]);
 
     const loadCart = async () => {
         try {
