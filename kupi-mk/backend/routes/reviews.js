@@ -89,7 +89,7 @@ router.get('/product/:productId', async (req, res) => {
 // Add a review for a product
 router.post('/add', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const { productId, rating, title, comment } = req.body;
         
         if (!productId || !rating) {
@@ -158,7 +158,7 @@ router.post('/add', auth, async (req, res) => {
 // Update a review
 router.put('/:reviewId', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const reviewId = req.params.reviewId;
         const { rating, title, comment } = req.body;
         
@@ -204,7 +204,7 @@ router.put('/:reviewId', auth, async (req, res) => {
 // Delete a review
 router.delete('/:reviewId', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const reviewId = req.params.reviewId;
         
         const result = await pool.query(
@@ -232,7 +232,7 @@ router.delete('/:reviewId', auth, async (req, res) => {
 // Vote on review helpfulness
 router.post('/:reviewId/helpful', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const reviewId = req.params.reviewId;
         const { isHelpful } = req.body; // true or false
         
@@ -306,7 +306,7 @@ router.post('/:reviewId/helpful', auth, async (req, res) => {
 // Get user's reviews
 router.get('/user/my-reviews', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         const offset = (page - 1) * limit;
@@ -347,7 +347,7 @@ router.get('/user/my-reviews', auth, async (req, res) => {
 // Check if user can review a product
 router.get('/can-review/:productId', auth, async (req, res) => {
     try {
-        const userId = req.user.id;
+        const userId = req.user.userId;
         const productId = req.params.productId;
         
         // Check if user already reviewed

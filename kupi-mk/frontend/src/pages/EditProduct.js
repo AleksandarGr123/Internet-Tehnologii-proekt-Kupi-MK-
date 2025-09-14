@@ -122,7 +122,11 @@ const EditProduct = () => {
         navigate('/profile');
       }
     } catch (error) {
-      setErrors(error.response?.data?.errors || [error.response?.data?.message || 'Failed to update product']);
+      // Handle different error formats: simple strings or validation error objects
+      const errorMessages = error.response?.data?.errors 
+        ? error.response.data.errors.map(err => typeof err === 'string' ? err : err.msg || err.message || 'Validation error')
+        : [error.response?.data?.message || 'Failed to update product'];
+      setErrors(errorMessages);
     } finally {
       setLoading(false);
     }

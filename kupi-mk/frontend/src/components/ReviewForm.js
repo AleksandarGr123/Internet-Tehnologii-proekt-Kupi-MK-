@@ -29,8 +29,8 @@ const ReviewForm = ({ productId, onReviewAdded, onCancel }) => {
         setError(null);
 
         try {
-            const response = await api.post('/reviews', {
-                product_id: productId,
+            const response = await api.post('/reviews/add', {
+                productId: productId,
                 rating: formData.rating,
                 comment: formData.comment.trim()
             });

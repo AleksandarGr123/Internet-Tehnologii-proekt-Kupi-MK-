@@ -17,6 +17,7 @@ import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import SellerDashboard from './pages/SellerDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import SellerRoute from './components/SellerRoute';
 
 function App() {
   return (
@@ -35,17 +36,17 @@ function App() {
                 <Route 
                   path="/create-product" 
                   element={
-                    <ProtectedRoute>
+                    <SellerRoute>
                       <CreateProduct />
-                    </ProtectedRoute>
+                    </SellerRoute>
                   } 
                 />
                 <Route 
                   path="/edit-product/:id" 
                   element={
-                    <ProtectedRoute>
+                    <SellerRoute>
                       <EditProduct />
-                    </ProtectedRoute>
+                    </SellerRoute>
                   } 
                 />
                 <Route 
@@ -75,9 +76,9 @@ function App() {
                 <Route 
                   path="/seller-dashboard" 
                   element={
-                    <ProtectedRoute>
+                    <SellerRoute>
                       <SellerDashboard />
-                    </ProtectedRoute>
+                    </SellerRoute>
                   } 
                 />
               </Routes>

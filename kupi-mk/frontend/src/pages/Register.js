@@ -45,7 +45,11 @@ const Register = () => {
     if (result.success) {
       navigate('/');
     } else {
-      setErrors(result.errors || [result.message]);
+      // Handle different error formats: simple strings or validation error objects
+      const errorMessages = result.errors 
+        ? result.errors.map(err => typeof err === 'string' ? err : err.msg || err.message || 'Validation error')
+        : [result.message];
+      setErrors(errorMessages);
     }
     
     setLoading(false);

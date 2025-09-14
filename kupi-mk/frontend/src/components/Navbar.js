@@ -57,12 +57,16 @@ const Navbar = () => {
                 {/* Cart Icon - only show when logged in */}
                 <CartIcon onClick={() => setIsCartOpen(true)} />
                 
-                <Link
-                  to="/create-product"
-                  className="btn-primary text-sm"
-                >
-                  + Додај производ
-                </Link>
+                {/* Seller-only features: Add Product button */}
+                {user?.is_seller && (
+                  <Link
+                    to="/create-product"
+                    className="btn-primary text-sm"
+                  >
+                    + Додај производ
+                  </Link>
+                )}
+                
                 <div className="relative group">
                   <button className="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
                     <span className="hidden md:block">{user?.first_name}</span>
@@ -93,13 +97,15 @@ const Navbar = () => {
                     >
                       Мои нарачки
                     </Link>
-                    <Link
-                      to="/seller-dashboard"
-                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                    >
-                      Продавач панел
-                    </Link>
-                    {/* Seller Dashboard: visible when logged in; shows seller-specific order management */}
+                    {/* Seller Dashboard: only show for sellers */}
+                    {user?.is_seller && (
+                      <Link
+                        to="/seller-dashboard"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      >
+                        Продавач панел
+                      </Link>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
