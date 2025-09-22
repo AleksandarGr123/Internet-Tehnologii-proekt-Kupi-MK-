@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
+import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
 
 const Home = () => {
+  const navigate = useNavigate();
   const { products, loading, fetchProducts, categories, fetchCategories } = useProducts();
+  const { user, isAuthenticated } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -26,6 +30,14 @@ const Home = () => {
     if (categoryId) filters.category = categoryId;
     if (searchTerm) filters.search = searchTerm;
     fetchProducts(filters);
+  };
+
+  const handleBecomeSeller = () => {
+    if (isAuthenticated()) {
+      navigate('/profile');
+    } else {
+      navigate('/login');
+    }
   };
 
   return (
@@ -107,8 +119,9 @@ const Home = () => {
           <h2 className="text-2xl font-bold text-gray-900">
             {selectedCategory ? 'Филтрирани производи' : 'Најнови производи'}   
           </h2>
+           {/* prikazuva broj na proizvodi */}
           <span className="text-gray-600">
-            {products.length} производи        // prikazuva broj na proizvodi
+            {products.length} производи        
           </span>
         </div>
 
@@ -143,18 +156,23 @@ const Home = () => {
         )}
       </div>
 
-      {/* Call to Action */}
-      <div className="bg-primary-50 rounded-lg p-8 text-center">
-        <h3 className="text-2xl font-bold text-gray-900 mb-4">
-          Продавате производи?
-        </h3>
-        <p className="text-gray-600 mb-6">
-          Придружете се на нашата платформа и достигнете до илјадници потенцијални купувачи
-        </p>
-        <button className="btn-primary text-lg px-8 py-3">
-          Започнете да продавате
-        </button>
-      </div>
+      {/* Call to Action - Only show for non-sellers */}
+      {(!isAuthenticated() || !user?.is_seller) && (
+        <div className="bg-primary-50 rounded-lg p-8 text-center">
+          <h3 className="text-2xl font-bold text-gray-900 mb-4">
+            Продавате производи?
+          </h3>
+          <p className="text-gray-600 mb-6">
+            Придружете се на нашата платформа и достигнете до илјадници потенцијални купувачи
+          </p>
+          <button 
+            onClick={handleBecomeSeller}
+            className="btn-primary text-lg px-8 py-3"
+          >
+            Започнете да продавате
+          </button>
+        </div>
+      )}
     </div>
   );
 };

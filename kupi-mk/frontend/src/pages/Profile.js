@@ -4,10 +4,19 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const navigate = useNavigate();
   const [userProducts, setUserProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    username: '',
+    first_name: '',
+    last_name: '',
+    phone: '',
+    address: ''
+  });
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const fetchUserProducts = async () => {
     try {
@@ -68,6 +77,51 @@ const Profile = () => {
     }
   };
 
+  const handleEditProfile = () => {
+    setEditForm({
+      username: user?.username || '',
+      first_name: user?.first_name || '',
+      last_name: user?.last_name || '',
+      phone: user?.phone || '',
+      address: user?.address || ''
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
+    setIsUpdating(true);
+
+    try {
+      const response = await api.put('/users/profile', editForm);
+      setUser(response.data);
+      setIsEditModalOpen(false);
+      alert('Профилот е успешно ажуриран!');
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      if (error.response?.data?.message === 'Username is already taken') {
+        alert('Корисничкото име е веќе зафатено. Обидете се со друго.');
+      } else {
+        alert('Грешка при ажурирање на профилот');
+      }
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleBecomeSeller = async () => {
+    if (window.confirm('Дали сакате да станете продавач? Ова ќе ви овозможи да објавувате производи.')) {
+      try {
+        const response = await api.patch('/users/become-seller');
+        setUser(response.data);
+        alert('Успешно станавте продавач!');
+      } catch (error) {
+        console.error('Error becoming seller:', error);
+        alert('Грешка при станување продавач');
+      }
+    }
+  };
+
   useEffect(() => {
     fetchUserProducts();
   }, []);
@@ -103,9 +157,23 @@ const Profile = () => {
             )}
           </div>
           
-          <button className="btn-secondary">
-            Уреди профил
-          </button>
+          <div className="flex space-x-3">
+            <button 
+              onClick={handleEditProfile}
+              className="btn-secondary"
+            >
+              Уреди профил
+            </button>
+            
+            {!user?.is_seller && (
+              <button 
+                onClick={handleBecomeSeller}
+                className="btn-primary"
+              >
+                Стани продавач
+              </button>
+            )}
+          </div>
         </div>
         
         {user?.phone && (
@@ -241,6 +309,101 @@ const Profile = () => {
           </div>
         )}
       </div>
+
+      {/* Edit Profile Modal */}
+      {isEditModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Уреди профил</h3>
+            
+            <form onSubmit={handleUpdateProfile} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Корисничко име (@име)
+                </label>
+                <input
+                  type="text"
+                  value={editForm.username}
+                  onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  required
+                  placeholder="korisnicko_ime"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Име
+                </label>
+                <input
+                  type="text"
+                  value={editForm.first_name}
+                  onChange={(e) => setEditForm({ ...editForm, first_name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Презиме
+                </label>
+                <input
+                  type="text"
+                  value={editForm.last_name}
+                  onChange={(e) => setEditForm({ ...editForm, last_name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  required
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Телефон
+                </label>
+                <input
+                  type="tel"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  placeholder="070 123 456"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Адреса
+                </label>
+                <input
+                  type="text"
+                  value={editForm.address}
+                  onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  placeholder="Град, улица..."
+                />
+              </div>
+              
+              <div className="flex space-x-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="flex-1 px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                  disabled={isUpdating}
+                >
+                  Откажи
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 transition-colors disabled:opacity-50"
+                  disabled={isUpdating}
+                >
+                  {isUpdating ? 'Се зачувува...' : 'Зачувај'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

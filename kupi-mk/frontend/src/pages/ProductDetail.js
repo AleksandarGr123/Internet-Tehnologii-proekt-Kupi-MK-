@@ -43,6 +43,29 @@ const ProductDetail = () => {
     });
   };
 
+  const handleEmailContact = () => {
+    if (product.email) {
+      const subject = `Интерес за: ${product.title}`;
+      const body = `Здраво ${product.first_name},\n\nЗаинтересиран/а сум за вашиот производ "${product.title}".\n\nЛинк на производот: ${window.location.href}\n\nВи благодарам!\n`;
+      const mailtoLink = `mailto:${product.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoLink;
+    } else {
+      alert('Email адресата на продавачот не е достапна');
+    }
+  };
+
+  const handleWhatsAppContact = () => {
+    if (product.phone) {
+      // Remove any non-digit characters from phone number
+      const cleanPhone = product.phone.replace(/\D/g, '');
+      const message = `Здраво! Заинтересиран/а сум за вашиот производ "${product.title}". Линк: ${window.location.href}`;
+      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+    } else {
+      alert('Телефонскиот број на продавачот не е достапен');
+    }
+  };
+
   const handleAddToCart = async () => {
     if (!isAuthenticated()) {
       alert('Please log in to add items to cart');
@@ -349,12 +372,18 @@ const ProductDetail = () => {
 
             {/* Contact Buttons */}
             <div className="space-y-3">
-              <button className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
-                Контактирај го продавачот
+              <button 
+                onClick={handleEmailContact}
+                className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+              >
+                📧 Контактирај го продавачот
               </button>
               
-              <button className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
-                Пораќај преку WhatsApp
+              <button 
+                onClick={handleWhatsAppContact}
+                className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+              >
+                📱 Пораќај преку WhatsApp
               </button>
               
               <button 
