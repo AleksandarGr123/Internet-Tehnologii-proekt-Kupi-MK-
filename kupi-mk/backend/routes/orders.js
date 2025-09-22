@@ -363,7 +363,7 @@ router.get('/admin/all', auth, async (req, res) => {
         // First get the basic order information
         // - We select orders that contain at least one product from this seller (`p.seller_id = $1`).
         // - We aggregate product titles and the item count for quick overview in the dashboard.
-        // - Note: we avoid aggregating JSON blobs here to keep GROUP BY safe and portable across Postgres versions.
+    
         const ordersResult = await pool.query(`
             SELECT DISTINCT
                 o.id,
@@ -394,8 +394,6 @@ router.get('/admin/all', auth, async (req, res) => {
         `, [sellerId]);
         
         // Then get order items for each order
-        // - We query order_items separately to fetch item-level details and a single image per product
-        // - This avoids grouping JSON columns and gives us full control over returned fields
         const orders = [];
         for (const order of ordersResult.rows) {
             const itemsResult = await pool.query(`
@@ -442,8 +440,7 @@ router.get('/admin/all', auth, async (req, res) => {
 
 // Update order status (for seller dashboard)
 router.put('/admin/:orderId/status', auth, async (req, res) => {
-    const client = await pool.connect();
-    
+    const client = await pool.connect();  // се поврзува со базата
     try {
         await client.query('BEGIN');
         

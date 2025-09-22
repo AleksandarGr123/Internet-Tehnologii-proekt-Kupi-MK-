@@ -67,7 +67,46 @@ const Home = () => {
               <option value="">Сите категории</option>
               {categories.map(category => (
                 <option key={category.id} value={category.id}>
-                  {category.name}
+                  {category.name}<div className="mb-8">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-gray-900">
+            {selectedCategory ? 'Филтрирани производи' : 'Најнови производи'}
+          </h2>
+          <span className="text-gray-600">
+            {products.length} производи
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="bg-white rounded-lg shadow-md overflow-hidden animate-pulse">
+                <div className="h-48 bg-gray-300"></div>
+                <div className="p-4">
+                  <div className="h-4 bg-gray-300 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-300 rounded mb-3"></div>
+                  <div className="h-4 bg-gray-300 rounded w-1/2"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : products.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {products.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <div className="text-gray-500 text-lg mb-4">
+              Нема најдени производи
+            </div>
+            <p className="text-gray-400">
+              Пробајте со различни критериуми за пребарување
+            </p>
+          </div>
+        )}
+      </div>
                 </option>
               ))}
             </select>
@@ -105,16 +144,16 @@ const Home = () => {
       <div className="mb-8">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-2xl font-bold text-gray-900">
-            {selectedCategory ? 'Филтрирани производи' : 'Најнови производи'}
+            {selectedCategory ? 'Филтрирани производи' : 'Најнови производи'}   
           </h2>
           <span className="text-gray-600">
-            {products.length} производи
+            {products.length} производи        // prikazuva broj na proizvodi
           </span>
         </div>
 
-        {loading ? (
+        {loading ? (    // ako se vcituvaat produktite, prikazuva placeholderi
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, i) => (
+            {[...Array(8)].map((_, i) => (        // prikazuva mreza od produkti
               <div key={i} className="bg-white rounded-lg shadow-md overflow-hidden animate-pulse">
                 <div className="h-48 bg-gray-300"></div>
                 <div className="p-4">
@@ -125,13 +164,13 @@ const Home = () => {
               </div>
             ))}
           </div>
-        ) : products.length > 0 ? (
+        ) : products.length > 0 ? (        // ako ima produkti, gi prikazuva
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {products.map(product => (
+            {products.map(product => (        // za sekoj produkt pravi karticka
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
-        ) : (
+        ) : (    // ako nema produkti
           <div className="text-center py-12">
             <div className="text-gray-500 text-lg mb-4">
               Нема најдени производи

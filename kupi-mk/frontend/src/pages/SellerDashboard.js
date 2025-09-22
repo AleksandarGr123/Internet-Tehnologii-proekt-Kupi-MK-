@@ -67,6 +67,7 @@ const SellerDashboard = () => {
             alert('Failed to update order status');
         }
     };
+    
 
     // ----- UI helpers -----
     // getStatusColor: returns CSS classes for order status badge

@@ -9,10 +9,12 @@ const router = express.Router();
 // Get all products (with optional filtering)
 router.get('/', optionalAuth, async (req, res) => {
   try {
-    const { category, search, page = 1, limit = 12, seller } = req.query;
+    const { category, search, page = 1, limit = 12, seller } = req.query;   // gi zema filtrite
     const offset = (page - 1) * limit;
+    // limit-kolku produkti da vrati, a offset e od koj produkt da pocne da pokazuva
 
-    let query = `
+    // kreira osnovna baza kade ke gi zacuvuva podatocite
+    let query = `         
       SELECT p.*, c.name as category_name, 
              u.username as seller_name, u.first_name, u.last_name
       FROM products p
@@ -23,7 +25,7 @@ router.get('/', optionalAuth, async (req, res) => {
     const queryParams = [];
     let paramCount = 0;
 
-    if (category) {
+    if (category) {    // Ako ima kategorija, dodaj filter vo bazata i parametar.
       paramCount++;
       query += ` AND p.category_id = $${paramCount}`;
       queryParams.push(category);
@@ -36,22 +38,25 @@ router.get('/', optionalAuth, async (req, res) => {
     }
 
     if (seller) {
-      paramCount++;
+      paramCount++;       // brojac za kolku filteri/search ima i tolku da ima i redovi vo bazata
       query += ` AND p.seller_id = $${paramCount}`;
       queryParams.push(seller);
     }
 
+      // sortiraj po datum i najnovite stavi gi prvi
     query += ` ORDER BY p.created_at DESC LIMIT $${paramCount + 1} OFFSET $${paramCount + 2}`;
-    queryParams.push(limit, offset);
+    queryParams.push(limit, offset);  // gi dodava parametrite
 
-    const products = await pool.query(query, queryParams);
-
+    const products = await pool.query(query, queryParams);   // praka baranje do baza i ceka rezultat
+    // lista od produkti koi odgovaraat na selektiranite filtri, i varka i limit i offset
+    
     // Get total count for pagination
     let countQuery = `SELECT COUNT(*) FROM products p WHERE p.is_active = true`;
-    const countParams = [];
+    // countQuery e za da se vidi kolku vkupno produkti ima so izbranite filtri
+    const countParams = [];   //koi se filtrite
     let countParamCount = 0;
 
-    if (category) {
+    if (category) {  
       countParamCount++;
       countQuery += ` AND p.category_id = $${countParamCount}`;
       countParams.push(category);
@@ -69,8 +74,9 @@ router.get('/', optionalAuth, async (req, res) => {
       countParams.push(seller);
     }
 
-    const totalCount = await pool.query(countQuery, countParams);
-
+    const totalCount = await pool.query(countQuery, countParams);  // vkupen broj na produkti so izbranite filtri
+    // gi sobira brojot na produkti od sekoj soodveten filter
+    
     res.json({
       products: products.rows,
       pagination: {
@@ -92,8 +98,8 @@ router.get('/', optionalAuth, async (req, res) => {
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const { id } = req.params;
-
-    const product = await pool.query(`
+     // go zema produktot so toa id od baza
+    const product = await pool.query(`  
       SELECT p.*, c.name as category_name, 
              u.username as seller_name, u.first_name, u.last_name, u.phone, u.email
       FROM products p
@@ -102,11 +108,13 @@ router.get('/:id', optionalAuth, async (req, res) => {
       WHERE p.id = $1 AND p.is_active = true
     `, [id]);
 
+    // Proveri dali produktot postoi
     if (product.rows.length === 0) {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    res.json(product.rows[0]);
+    // Go vraka produktot
+    res.json(product.rows[0]);   // product.rows[0] e prviot (i edinstven) rezultat
 
   } catch (err) {
     console.error(err);
@@ -214,13 +222,13 @@ router.put('/:id', auth, upload.array('images', 5), async (req, res) => {
   }
 });
 
-// Delete product (requires authentication and ownership)
+// Deactivate product (requires authentication and ownership)
 router.delete('/:id', auth, async (req, res) => {
   try {
     const { id } = req.params;
     const sellerId = req.user.userId;
 
-    const deletedProduct = await pool.query(
+    const deletedProduct = await pool.query(    // samo go deaktivira produktot
       'UPDATE products SET is_active = false WHERE id = $1 AND seller_id = $2 RETURNING *',
       [id, sellerId]
     );

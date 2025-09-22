@@ -92,7 +92,7 @@ const ProductDetail = () => {
 
   const handleReviewAdded = (newReview) => {
     setReviews(prev => [newReview, ...prev]);
-    setShowReviewForm(false);
+    setShowReviewForm(false);   // ja zatvara formata
     setTotalReviews(prev => prev + 1);
     // Recalculate average rating
     const newAverage = (averageRating * totalReviews + newReview.rating) / (totalReviews + 1);

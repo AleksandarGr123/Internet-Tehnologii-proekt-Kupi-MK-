@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import CartIcon from './CartIcon';
 import CartSidebar from './CartSidebar';
+import logo from '../images/logo.jpg';
 
 const Navbar = () => {
   const { user, logout, isAuthenticated } = useAuth();
@@ -19,13 +20,20 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2">
-            <div className="text-2xl font-bold text-primary-600">
-              Kupi.mk
+          <Link to="/" className="flex items-center space-x-3">
+            <img 
+              src={logo} 
+              alt="Kupi.mk Logo" 
+              className="h-10 w-10 object-cover rounded-lg"
+            />
+            <div className="flex flex-col">
+              <div className="text-2xl font-bold text-primary-600">
+                Kupi.mk
+              </div>
+              <span className="text-sm text-gray-500 hidden md:block">
+                Локални производи
+              </span>
             </div>
-            <span className="text-sm text-gray-500 hidden md:block">
-              Локални производи
-            </span>
           </Link>
 
           {/* Search Bar */}

@@ -27,9 +27,9 @@ export const ProductProvider = ({ children }) => {
         }
       });
 
-      const response = await api.get(`/products?${params}`);
+      const response = await api.get(`/products?${params}`);   //baranjeto go praka do serverot (backend)
       setProducts(response.data.products);
-      setPagination(response.data.pagination);
+      setPagination(response.data.pagination);     //kolku strani da ima za da gi prikaze site produkti
       return { success: true, data: response.data };
     } catch (error) {
       console.error('Error fetching products:', error);
@@ -42,7 +42,7 @@ export const ProductProvider = ({ children }) => {
   const fetchProduct = async (id) => {
     try {
       const response = await api.get(`/products/${id}`);
-      return { success: true, data: response.data };
+      return { success: true, data: response.data };   //vraka podatoci za toj produkt
     } catch (error) {
       return { 
         success: false, 
@@ -56,9 +56,9 @@ export const ProductProvider = ({ children }) => {
       const formData = new FormData();
       
       // Append regular fields
-      Object.keys(productData).forEach(key => {
-        if (key !== 'images') {
-          formData.append(key, productData[key]);
+      Object.keys(productData).forEach(key => {    // za sekoj kluc, t.e. atribut vo productData(ime,cena,sliki...) 
+        if (key !== 'images') {                    // ako ne e slika, go dodava
+          formData.append(key, productData[key]); 
         }
       });
 
@@ -69,13 +69,13 @@ export const ProductProvider = ({ children }) => {
         });
       }
 
-      const response = await api.post('/products', formData, {
+      const response = await api.post('/products', formData, {   //go praka produktot do serverot
         headers: {
-          'Content-Type': 'multipart/form-data',
+          'Content-Type': 'multipart/form-data',   //deka vo formData ima i fajlovi(sliki), ne e samo tekst
         },
       });
 
-      return { success: true, data: response.data };
+      return { success: true, data: response.data };  
     } catch (error) {
       return { 
         success: false, 

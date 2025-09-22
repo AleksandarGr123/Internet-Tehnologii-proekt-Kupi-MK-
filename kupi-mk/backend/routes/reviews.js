@@ -12,9 +12,9 @@ router.get('/product/:productId', async (req, res) => {
         const sortBy = req.query.sortBy || 'newest'; // newest, oldest, rating_high, rating_low, helpful
         const offset = (page - 1) * limit;
         
-        let orderClause = 'pr.created_at DESC';
+        let orderClause = 'pr.created_at DESC';      
         
-        switch (sortBy) {
+        switch (sortBy) {      // kako da gi sortira
             case 'oldest':
                 orderClause = 'pr.created_at ASC';
                 break;
@@ -31,7 +31,8 @@ router.get('/product/:productId', async (req, res) => {
                 orderClause = 'pr.created_at DESC';
         }
         
-        const result = await pool.query(`
+        //gi sortira
+        const result = await pool.query(`           
             SELECT 
                 pr.*,
                 u.username,
@@ -138,6 +139,7 @@ router.post('/add', auth, async (req, res) => {
         
         const verifiedPurchase = purchaseResult.rows.length > 0;
         
+        //dodavanje na review
         const result = await pool.query(`
             INSERT INTO product_reviews (product_id, user_id, rating, title, comment, verified_purchase)
             VALUES ($1, $2, $3, $4, $5, $6)
