@@ -10,7 +10,7 @@ const Home = () => {
   useEffect(() => {
     fetchProducts();
     fetchCategories();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -67,52 +67,13 @@ const Home = () => {
               <option value="">Сите категории</option>
               {categories.map(category => (
                 <option key={category.id} value={category.id}>
-                  {category.name}<div className="mb-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">
-            {selectedCategory ? 'Филтрирани производи' : 'Најнови производи'}
-          </h2>
-          <span className="text-gray-600">
-            {products.length} производи
-          </span>
-        </div>
-
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="bg-white rounded-lg shadow-md overflow-hidden animate-pulse">
-                <div className="h-48 bg-gray-300"></div>
-                <div className="p-4">
-                  <div className="h-4 bg-gray-300 rounded mb-2"></div>
-                  <div className="h-3 bg-gray-300 rounded mb-3"></div>
-                  <div className="h-4 bg-gray-300 rounded w-1/2"></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : products.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {products.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <div className="text-gray-500 text-lg mb-4">
-              Нема најдени производи
-            </div>
-            <p className="text-gray-400">
-              Пробајте со различни критериуми за пребарување
-            </p>
-          </div>
-        )}
-      </div>
+                  {category.name}
                 </option>
               ))}
             </select>
           </div>
           
-          <button type="submit" className="btn-primary px-8">
+          <button type="submit" className="btn-primary">
             Пребарај
           </button>
         </form>
