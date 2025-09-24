@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 const Profile = () => {
-  const { user, setUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
   const [userProducts, setUserProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -94,7 +94,7 @@ const Profile = () => {
 
     try {
       const response = await api.put('/users/profile', editForm);
-      setUser(response.data);
+      updateUser(response.data);
       setIsEditModalOpen(false);
       alert('Профилот е успешно ажуриран!');
     } catch (error) {
@@ -113,7 +113,7 @@ const Profile = () => {
     if (window.confirm('Дали сакате да станете продавач? Ова ќе ви овозможи да објавувате производи.')) {
       try {
         const response = await api.patch('/users/become-seller');
-        setUser(response.data);
+        updateUser(response.data);
         alert('Успешно станавте продавач!');
       } catch (error) {
         console.error('Error becoming seller:', error);

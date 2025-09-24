@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: kupi-mk-postgres
+    environment:
+      POSTGRES_DB: kupi_mk
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5433:5432"  # Changed external port to avoid conflict
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database_setup.sql:/docker-entrypoint-initdb.d/01-setup.sql
+      - ./database_updates_cart_reviews.sql:/docker-entrypoint-initdb.d/02-updates.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d kupi_mk"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kupi-mk-network
+
+  # Backend API
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kupi-mk-backend
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: kupi_mk
+      DB_USER: admin
+      DB_PASSWORD: password123
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - backend_uploads:/app/uploads
+    networks:
+      - kupi-mk-network
+    restart: unless-stopped
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kupi-mk-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - kupi-mk-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  backend_uploads:
+
+networks:
+  kupi-mk-network:
+    driver: bridge

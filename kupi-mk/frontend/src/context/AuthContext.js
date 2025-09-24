@@ -72,12 +72,18 @@ export const AuthProvider = ({ children }) => {
     return !!user;
   };
 
+  const updateUser = (userData) => {
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+  };
+
   const value = {
     user,
     login,
     register,
     logout,
     isAuthenticated,
+    updateUser,
     loading
   };
 
