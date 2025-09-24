@@ -23,7 +23,7 @@ const Checkout = () => {
         notes: ''
     });
 
-    // Helper to format numbers as Macedonian denar (MKD)
+    // format numbers as Macedonian denar (MKD)
     const formatDen = (value) => {
         try {
             return new Intl.NumberFormat('mk-MK', { style: 'currency', currency: 'MKD', maximumFractionDigits: 2 }).format(value);

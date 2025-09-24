@@ -49,7 +49,7 @@ router.post('/checkout', auth, async (req, res) => {
         `, [userId]);
         
         if (cartResult.rows.length === 0) {
-            await client.query('ROLLBACK');
+            await client.query('ROLLBACK');           // cancel all changes
             return res.status(400).json({ 
                 success: false, 
                 message: 'Cart is empty' 
