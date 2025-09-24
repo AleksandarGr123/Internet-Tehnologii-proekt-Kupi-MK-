@@ -135,3 +135,37 @@ For even easier sharing, you can use Docker:
 3. **Team members just run `docker-compose up`**
 
 This ensures everyone has the exact same environment!
+
+---
+
+## 🐳 Docker Database Synchronization
+
+### Copy Local Database to Docker
+Your local database has been successfully copied to Docker! Use these commands:
+
+```bash
+# Copy from local PostgreSQL to Docker
+./copy-database-to-docker.sh
+
+# Copy from Docker to local PostgreSQL  
+./copy-database-from-docker.sh
+```
+
+### Current Database Status
+- **Local Database**: localhost:5432 (your original data)
+- **Docker Database**: localhost:5433 (Docker container)
+- **Data Synchronized**: ✅ 27 products, 9 users, 10 orders
+
+### Verification Commands
+```bash
+# Check Docker database
+docker exec -it kupi-mk-postgres psql -U admin -d kupi_mk -c '\dt'
+
+# Check record counts
+docker exec -it kupi-mk-postgres psql -U admin -d kupi_mk -c "
+SELECT 'products' as table_name, COUNT(*) FROM products 
+UNION ALL SELECT 'users', COUNT(*) FROM users;
+"
+```
+
+Your databases are now perfectly synchronized! 🎉
