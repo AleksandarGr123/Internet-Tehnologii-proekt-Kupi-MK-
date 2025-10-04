@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import GoogleLoginButton from '../components/GoogleLoginButton';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +16,7 @@ const Register = () => {
     isSeller: false
   });
   const [errors, setErrors] = useState([]);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
   const { register } = useAuth();
@@ -32,9 +34,11 @@ const Register = () => {
     e.preventDefault();
     setLoading(true);
     setErrors([]);
+    setFieldErrors({});
 
     if (formData.password !== formData.confirmPassword) {
       setErrors(['Лозинките не се совпаѓаат']);
+      setFieldErrors({ confirmPassword: 'Лозинките не се совпаѓаат' });
       setLoading(false);
       return;
     }
@@ -42,14 +46,34 @@ const Register = () => {
     const { confirmPassword, ...submitData } = formData;
     const result = await register(submitData);
     
+    console.log('Registration result:', result); // Debug log
+    
     if (result.success) {
       navigate('/');
     } else {
-      // Handle different error formats: simple strings or validation error objects
-      const errorMessages = result.errors 
-        ? result.errors.map(err => typeof err === 'string' ? err : err.msg || err.message || 'Validation error')
-        : [result.message];
-      setErrors(errorMessages);
+      console.log('Registration failed:', result); // Debug log
+      
+      // Check for field-specific error
+      if (result.message && result.field) {
+        console.log('Field-specific error detected:', result.field, result.message); // Debug log
+        // Specific field error (username or email)
+        setFieldErrors({ [result.field]: result.message });
+        
+        // Translate error message to Macedonian
+        let macedonianMessage = result.message;
+        if (result.field === 'username') {
+          macedonianMessage = 'Корисничкото име е веќе зафатено';
+        } else if (result.field === 'email') {
+          macedonianMessage = 'Веќе постои сметка со оваа е-пошта';
+        }
+        setErrors([macedonianMessage]);
+      } else {
+        // Handle different error formats: simple strings or validation error objects
+        const errorMessages = result.errors 
+          ? result.errors.map(err => typeof err === 'string' ? err : err.msg || err.message || 'Validation error')
+          : [result.message];
+        setErrors(errorMessages);
+      }
     }
     
     setLoading(false);
@@ -74,6 +98,20 @@ const Register = () => {
         </div>
         
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          {/* Google Login Button */}
+          <div>
+            <GoogleLoginButton text="Регистрирај се со Google" />
+            
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-gray-50 text-gray-500">или</span>
+              </div>
+            </div>
+          </div>
+
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -120,9 +158,18 @@ const Register = () => {
                 required
                 value={formData.username}
                 onChange={handleChange}
-                className="input-field"
+                className={`input-field ${
+                  fieldErrors.username ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''
+                }`}
                 placeholder="Изберете корисничко име"
               />
+              {fieldErrors.username && (
+                <p className="mt-1 text-sm text-red-600">
+                  {fieldErrors.username === 'Username is already taken' 
+                    ? 'Корисничкото име е веќе зафатено' 
+                    : fieldErrors.username}
+                </p>
+              )}
             </div>
 
             <div>
@@ -136,9 +183,18 @@ const Register = () => {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="input-field"
+                className={`input-field ${
+                  fieldErrors.email ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''
+                }`}
                 placeholder="vashemail@example.com"
               />
+              {fieldErrors.email && (
+                <p className="mt-1 text-sm text-red-600">
+                  {fieldErrors.email === 'An account with this email already exists'
+                    ? 'Веќе постои сметка со оваа е-пошта'
+                    : fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -198,9 +254,16 @@ const Register = () => {
                 required
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                className="input-field"
+                className={`input-field ${
+                  fieldErrors.confirmPassword ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''
+                }`}
                 placeholder="Повторете ја лозинката"
               />
+              {fieldErrors.confirmPassword && (
+                <p className="mt-1 text-sm text-red-600">
+                  {fieldErrors.confirmPassword}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center">

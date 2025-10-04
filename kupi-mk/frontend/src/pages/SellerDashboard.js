@@ -69,8 +69,20 @@ const SellerDashboard = () => {
     };
     
 
-    // ----- UI helpers -----
-    // getStatusColor: returns CSS classes for order status badge
+     // returns next possible statuses for an order based on its current status
+    const getAvailableStatuses = (currentStatus) => {
+        const statusFlow = {
+            'pending': ['confirmed', 'cancelled'],
+            'confirmed': ['processing', 'cancelled'],
+            'processing': ['shipped'],
+            'shipped': ['delivered'],
+            'delivered': [],
+            'cancelled': []
+        };
+        return statusFlow[currentStatus] || [];
+    };
+
+    // returns CSS classes for order status badge
     const getStatusColor = (status) => {
         switch (status.toLowerCase()) {
             case 'pending':
@@ -101,18 +113,6 @@ const SellerDashboard = () => {
         });
     };
 
-    // getAvailableStatuses: returns next possible statuses for an order based on its current status
-    const getAvailableStatuses = (currentStatus) => {
-        const statusFlow = {
-            'pending': ['confirmed', 'cancelled'],
-            'confirmed': ['processing', 'cancelled'],
-            'processing': ['shipped'],
-            'shipped': ['delivered'],
-            'delivered': [],
-            'cancelled': []
-        };
-        return statusFlow[currentStatus] || [];
-    };
 
     // ----- Render -----
     if (loading) {

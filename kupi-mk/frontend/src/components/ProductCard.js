@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import StarRating from './StarRating';
 
 const ProductCard = ({ product }) => {
+  const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
   const [isAddingToCart, setIsAddingToCart] = useState(false);
@@ -35,8 +36,9 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     e.stopPropagation();
     
+    // Redirect to login if not authenticated
     if (!isAuthenticated()) {
-      alert('Please log in to add items to cart');
+      navigate('/login');
       return;
     }
     
@@ -133,10 +135,10 @@ const ProductCard = ({ product }) => {
             )}
           </div>
           
-          {isAuthenticated() && (
-            <button
-              onClick={handleAddToCart}
-              disabled={isAddingToCart || product.stock_quantity < 1}
+          {/* Add to Cart Button - Always visible */}
+          <button
+            onClick={handleAddToCart}
+            disabled={isAddingToCart || product.stock_quantity < 1}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
                 product.stock_quantity < 1
                   ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
@@ -154,7 +156,6 @@ const ProductCard = ({ product }) => {
                 '+ Додај во кошничка'
               )}
             </button>
-          )}
         </div>
       </div>
     </div>

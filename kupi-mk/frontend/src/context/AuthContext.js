@@ -57,7 +57,8 @@ export const AuthProvider = ({ children }) => {
       return { 
         success: false, 
         message: error.response?.data?.message || 'Registration failed',
-        errors: error.response?.data?.errors || []
+        errors: error.response?.data?.errors || [],
+        field: error.response?.data?.field // Add field property from backend
       };
     }
   };

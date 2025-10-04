@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import GoogleLoginButton from '../components/GoogleLoginButton';
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -9,9 +10,22 @@ const Login = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
 
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  // Check for OAuth error in URL
+  useEffect(() => {
+    const oauthError = searchParams.get('error');
+    if (oauthError === 'account_exists_with_password') {
+      setError('Сметка со оваа е-пошта веќе постои. Ве молиме најавете се со вашата лозинка.');
+    } else if (oauthError === 'oauth_failed') {
+      setError('Google најавата не успеа. Ве молиме обидете се повторно.');
+    } else if (oauthError === 'oauth_error') {
+      setError('Грешка при најава со Google. Ве молиме обидете се повторно.');
+    }
+  }, [searchParams]);
 
   const handleChange = (e) => {
     setFormData({
@@ -55,6 +69,20 @@ const Login = () => {
         </div>
         
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          {/* Google Login Button */}
+          <div>
+            <GoogleLoginButton text="Најави се со Google" />
+            
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-gray-50 text-gray-500">или</span>
+              </div>
+            </div>
+          </div>
+
           <div className="rounded-md shadow-sm space-y-4">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">

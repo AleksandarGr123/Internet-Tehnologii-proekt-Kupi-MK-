@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const passport = require('passport');
 const { body, validationResult } = require('express-validator');
 const { pool } = require('../config/database');
 
@@ -22,14 +23,30 @@ router.post('/register', [
 
     const { username, email, password, firstName, lastName, phone, address, isSeller } = req.body;
 
-    // Check if user already exists
-    const userExists = await pool.query(
-      'SELECT id FROM users WHERE username = $1 OR email = $2',
-      [username, email]
+    // Check if username already exists
+    const usernameExists = await pool.query(
+      'SELECT id FROM users WHERE username = $1',
+      [username]
     );
 
-    if (userExists.rows.length > 0) {
-      return res.status(400).json({ message: 'User already exists' });
+    if (usernameExists.rows.length > 0) {
+      return res.status(400).json({ 
+        message: 'Username is already taken',
+        field: 'username'
+      });
+    }
+
+    // Check if email already exists
+    const emailExists = await pool.query(
+      'SELECT id FROM users WHERE email = $1',
+      [email]
+    );
+
+    if (emailExists.rows.length > 0) {
+      return res.status(400).json({ 
+        message: 'An account with this email already exists',
+        field: 'email'
+      });
     }
 
     // Hash password
@@ -111,5 +128,46 @@ router.post('/login', [
     res.status(500).json({ message: 'Server error' });
   }
 });
+
+// Google OAuth routes
+// Initiate Google OAuth
+router.get('/google',
+  passport.authenticate('google', { 
+    scope: ['profile', 'email']
+  })
+);
+
+// Google OAuth callback
+router.get('/google/callback',
+  passport.authenticate('google', { 
+    failureRedirect: `${process.env.FRONTEND_URL}/login?error=account_exists_with_password`,
+    session: false 
+  }),
+  (req, res) => {
+    try {
+      // Check if authentication failed
+      if (!req.user) {
+        return res.redirect(`${process.env.FRONTEND_URL}/login?error=account_exists_with_password`);
+      }
+
+      // Create JWT token for the user
+      const token = jwt.sign(
+        { userId: req.user.id, username: req.user.username },
+        process.env.JWT_SECRET,
+        { expiresIn: '24h' }
+      );
+
+      // Remove password from user object
+      const { password, ...userWithoutPassword } = req.user;
+
+      // Redirect to frontend with token and user data
+      const userData = encodeURIComponent(JSON.stringify(userWithoutPassword));
+      res.redirect(`${process.env.FRONTEND_URL}/oauth/callback?token=${token}&user=${userData}`);
+    } catch (error) {
+      console.error('OAuth callback error:', error);
+      res.redirect(`${process.env.FRONTEND_URL}/login?error=oauth_error`);
+    }
+  }
+);
 
 module.exports = router;

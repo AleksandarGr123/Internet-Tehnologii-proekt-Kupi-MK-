@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../context/ProductContext';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -10,6 +10,7 @@ import api from '../services/api';
 
 const ProductDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { fetchProduct } = useProducts();
   const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
@@ -67,8 +68,9 @@ const ProductDetail = () => {
   };
 
   const handleAddToCart = async () => {
+    // Redirect to login if not authenticated
     if (!isAuthenticated()) {
-      alert('Please log in to add items to cart');
+      navigate('/login');
       return;
     }
     
@@ -288,87 +290,85 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* Add to Cart Section */}
-            {isAuthenticated() && (
-              <div className="bg-gray-50 p-4 rounded-lg space-y-4">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Додај во кошничка
-                </h3>
-                
-                {/* Stock Information */}
-                <div className="text-sm">
-                  {product.stock_quantity > 0 ? (
-                    <span className="text-green-600 font-medium">
-                      ✓ {product.stock_quantity} на залиха
-                    </span>
-                  ) : (
-                    <span className="text-red-600 font-medium">✗ Нема на залиха</span>
-                  )}
-                </div>
-                
-                {/* Quantity Selector */}
-                {product.stock_quantity > 0 && (
-                  <div className="flex items-center space-x-4">
-                    <label className="text-sm font-medium text-gray-700">
-                      Количина:
-                    </label>
-                    <div className="flex items-center border border-gray-300 rounded-md">
-                      <button
-                        onClick={() => handleQuantityChange(quantity - 1)}
-                        disabled={quantity <= 1}
-                        className="px-3 py-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        -
-                      </button>
-                      <span className="px-4 py-2 border-l border-r border-gray-300 min-w-[50px] text-center">
-                        {quantity}
-                      </span>
-                      <button
-                        onClick={() => handleQuantityChange(quantity + 1)}
-                        disabled={quantity >= product.stock_quantity}
-                        className="px-3 py-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        +
-                      </button>
-                    </div>
-                    <span className="text-sm text-gray-500">
-                      (макс {product.stock_quantity})
-                    </span>
-                  </div>
-                )}
-                
-                {/* Add to Cart Button */}
-                <button
-                  onClick={handleAddToCart}
-                  disabled={isAddingToCart || product.stock_quantity < 1 || quantity < 1}
-                  className={`w-full py-3 px-6 rounded-lg font-bold transition-colors ${
-                    product.stock_quantity < 1
-                      ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      : isAddingToCart
-                      ? 'bg-blue-400 text-white cursor-not-allowed'
-                      : 'bg-blue-600 hover:bg-blue-700 text-white'
-                  }`}
-                >
-                  {isAddingToCart ? (
-                    <div className="flex items-center justify-center space-x-2">
-                      <div className="w-4 h-4 animate-spin border-2 border-white border-t-transparent rounded-full"></div>
-                      <span>Се додава...</span>
-                    </div>
-                  ) : product.stock_quantity < 1 ? (
-                    'Нема на залиха'
-                  ) : (
-                    `🛒 Додај ${quantity} во кошничка`
-                  )}
-                </button>
-                
-                {/* Total Price */}
-                {product.stock_quantity > 0 && (
-                  <div className="text-center text-lg font-semibold text-gray-900">
-                    Вкупно: {(parseFloat(product.price) * quantity).toLocaleString('mk-MK')} ден.
-                  </div>
+            {/* Add to Cart Section - Always visible, redirects to login if not authenticated */}
+            <div className="bg-gray-50 p-4 rounded-lg space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Додај во кошничка
+              </h3>
+              
+              {/* Stock Information */}
+              <div className="text-sm">
+                {product.stock_quantity > 0 ? (
+                  <span className="text-green-600 font-medium">
+                    ✓ {product.stock_quantity} на залиха
+                  </span>
+                ) : (
+                  <span className="text-red-600 font-medium">✗ Нема на залиха</span>
                 )}
               </div>
-            )}
+              
+              {/* Quantity Selector */}
+              {product.stock_quantity > 0 && (
+                <div className="flex items-center space-x-4">
+                  <label className="text-sm font-medium text-gray-700">
+                    Количина:
+                  </label>
+                  <div className="flex items-center border border-gray-300 rounded-md">
+                    <button
+                      onClick={() => handleQuantityChange(quantity - 1)}
+                      disabled={quantity <= 1}
+                      className="px-3 py-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      -
+                    </button>
+                    <span className="px-4 py-2 border-l border-r border-gray-300 min-w-[50px] text-center">
+                      {quantity}
+                    </span>
+                    <button
+                      onClick={() => handleQuantityChange(quantity + 1)}
+                      disabled={quantity >= product.stock_quantity}
+                      className="px-3 py-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <span className="text-sm text-gray-500">
+                    (макс {product.stock_quantity})
+                  </span>
+                </div>
+              )}
+              
+              {/* Add to Cart Button */}
+              <button
+                onClick={handleAddToCart}
+                disabled={isAddingToCart || product.stock_quantity < 1 || quantity < 1}
+                className={`w-full py-3 px-6 rounded-lg font-bold transition-colors ${
+                  product.stock_quantity < 1
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : isAddingToCart
+                    ? 'bg-blue-400 text-white cursor-not-allowed'
+                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                }`}
+              >
+                {isAddingToCart ? (
+                  <div className="flex items-center justify-center space-x-2">
+                    <div className="w-4 h-4 animate-spin border-2 border-white border-t-transparent rounded-full"></div>
+                    <span>Се додава...</span>
+                  </div>
+                ) : product.stock_quantity < 1 ? (
+                  'Нема на залиха'
+                ) : (
+                  `🛒 Додај ${quantity} во кошничка`
+                )}
+              </button>
+              
+              {/* Total Price */}
+              {product.stock_quantity > 0 && (
+                <div className="text-center text-lg font-semibold text-gray-900">
+                  Вкупно: {(parseFloat(product.price) * quantity).toLocaleString('mk-MK')} ден.
+                </div>
+              )}
+            </div>
 
             {/* Contact Buttons */}
             <div className="space-y-3">

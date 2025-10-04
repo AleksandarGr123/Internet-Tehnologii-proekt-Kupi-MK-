@@ -72,7 +72,7 @@ router.post('/checkout', auth, async (req, res) => {
         // Calculate total amount
         const totalAmount = cartItems.reduce((sum, item) => sum + (parseFloat(item.price) * item.quantity), 0);
         
-        // Create order
+        // Create order - user informations
         const orderResult = await client.query(`
             INSERT INTO orders (user_id, total_amount, shipping_address, billing_address, phone, payment_method, notes)
             VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -81,7 +81,7 @@ router.post('/checkout', auth, async (req, res) => {
         
         const order = orderResult.rows[0];
         
-        // Create order items and update stock
+        // Create order items 
         for (const item of cartItems) {
             // Add to order_items
             await client.query(`
@@ -100,7 +100,7 @@ router.post('/checkout', auth, async (req, res) => {
         // Clear cart
         await client.query('DELETE FROM cart_items WHERE user_id = $1', [userId]);
         
-        await client.query('COMMIT');
+        await client.query('COMMIT');      //save everyrthing
         
         res.json({
             success: true,
@@ -252,7 +252,7 @@ router.get('/:orderId', auth, async (req, res) => {
     }
 });
 
-// Update order status (for sellers/admins - will implement later)
+// Update order status (for user)
 router.put('/:orderId/status', auth, async (req, res) => {
     try {
         const orderId = req.params.orderId;
@@ -267,8 +267,8 @@ router.put('/:orderId/status', auth, async (req, res) => {
             });
         }
         
-        // For now, allow users to manage their own orders for testing
-        // Later we can add role-based permissions for sellers/admins
+        // allow users to manage their own orders
+
         const userId = req.user.userId;
         
         if (status === 'cancelled') {
@@ -301,7 +301,6 @@ router.put('/:orderId/status', auth, async (req, res) => {
                 order: result.rows[0]
             });
         } else {
-            // Allow status progression for testing (normally this would be seller/admin only)
             const result = await pool.query(`
                 UPDATE orders 
                 SET status = $1, updated_at = CURRENT_TIMESTAMP 
@@ -354,15 +353,16 @@ router.get('/stats/summary', auth, async (req, res) => {
     }
 });
 
+
+
+
 // Admin/Seller endpoints
 // Get all orders (for seller dashboard) - only orders containing seller's products
 router.get('/admin/all', auth, async (req, res) => {
     try {
         const sellerId = req.user.userId;
         
-        // First get the basic order information
-        // - We select orders that contain at least one product from this seller (`p.seller_id = $1`).
-        // - We aggregate product titles and the item count for quick overview in the dashboard.
+        // Gets informations about the products that are from that seller
     
         const ordersResult = await pool.query(`
             SELECT DISTINCT
