@@ -25,6 +25,8 @@ const ProductDetail = () => {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [averageRating, setAverageRating] = useState(0);
   const [totalReviews, setTotalReviews] = useState(0);
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [favLoading, setFavLoading] = useState(false);
 
   const copyProductLink = () => {
     const productUrl = window.location.href;
@@ -91,6 +93,40 @@ const ProductDetail = () => {
     setIsAddingToCart(false);
   };
 
+  const handleToggleFavorite = async () => {
+    if (!isAuthenticated()) {
+      navigate('/login');
+      return;
+    }
+
+    setFavLoading(true);
+    try {
+      if (isFavorited) {
+        await api.delete(`/favorites/${id}`);
+        setIsFavorited(false);
+      } else {
+        await api.post(`/favorites/${id}`);
+        setIsFavorited(true);
+      }
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+      alert('Грешка при промена на омилени');
+    } finally {
+      setFavLoading(false);
+    }
+  };
+
+  const checkFavoriteStatus = useCallback(async () => {
+    if (!isAuthenticated() || !id) return;
+    
+    try {
+      const response = await api.get(`/favorites/check/${id}`);
+      setIsFavorited(response.data.isFavorited);
+    } catch (error) {
+      console.error('Error checking favorite status:', error);
+    }
+  }, [isAuthenticated, id]);
+
   const handleQuantityChange = (newQuantity) => {
     if (newQuantity >= 1 && newQuantity <= (product?.stock_quantity || 0)) {
       setQuantity(newQuantity);
@@ -150,7 +186,8 @@ const ProductDetail = () => {
 
     loadProduct();
     fetchReviews();
-  }, [id, fetchProduct, fetchReviews]);
+    checkFavoriteStatus();
+  }, [id, fetchProduct, fetchReviews, checkFavoriteStatus]);
 
   if (loading) {
     return (
@@ -217,9 +254,33 @@ const ProductDetail = () => {
           {/* Product Info */}
           <div className="space-y-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                {product.title}
-              </h1>
+              <div className="flex justify-between items-start mb-2">
+                <h1 className="text-3xl font-bold text-gray-900 flex-1">
+                  {product.title}
+                </h1>
+                
+                {/* Add to Favorites Button */}
+                <button
+                  onClick={handleToggleFavorite}
+                  disabled={favLoading}
+                  className="ml-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  title={isFavorited ? 'Отстрани од омилени' : 'Додај во омилени'}
+                >
+                  <svg
+                    className={`w-8 h-8 ${isFavorited ? 'text-red-500 fill-current' : 'text-gray-400'} ${favLoading ? 'opacity-50' : ''}`}
+                    fill={isFavorited ? 'currentColor' : 'none'}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                    />
+                  </svg>
+                </button>
+              </div>
               
               <div className="flex items-center space-x-4 text-sm text-gray-600 mb-4">
                 <span className="bg-primary-100 text-primary-800 px-3 py-1 rounded-full">

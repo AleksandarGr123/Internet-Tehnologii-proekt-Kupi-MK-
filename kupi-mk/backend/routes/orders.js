@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { pool } = require('../config/database');
 const { auth } = require('../middleware/auth');
+const { createNotification } = require('./notifications');
 
 // =============================
 // Orders Routes
@@ -42,7 +43,8 @@ router.post('/checkout', auth, async (req, res) => {
                 p.title,
                 p.price,
                 p.stock_quantity,
-                p.is_active
+                p.is_active,
+                p.seller_id
             FROM cart_items ci
             JOIN products p ON ci.product_id = p.id
             WHERE ci.user_id = $1 AND p.is_active = true
@@ -100,7 +102,23 @@ router.post('/checkout', auth, async (req, res) => {
         // Clear cart
         await client.query('DELETE FROM cart_items WHERE user_id = $1', [userId]);
         
-        await client.query('COMMIT');      //save everyrthing
+        await client.query('COMMIT');      //save everything
+        
+        // Create notifications for sellers (after commit so order exists)
+        const sellerIds = [...new Set(cartItems.map(item => item.seller_id))];
+        for (const sellerId of sellerIds) {
+            const sellerItems = cartItems.filter(item => item.seller_id === sellerId);
+            const sellerTotal = sellerItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itemCount = sellerItems.length;
+            
+            await createNotification(
+                sellerId,
+                'new_order',
+                'Нова нарачка!',
+                `Имате нова нарачка за ${itemCount} ${itemCount === 1 ? 'производ' : 'производи'} во вредност од ${sellerTotal.toFixed(2)} ден.`,
+                order.id
+            );
+        }
         
         res.json({
             success: true,
@@ -500,6 +518,24 @@ router.put('/admin/:orderId/status', auth, async (req, res) => {
         await client.query(
             'UPDATE orders SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
             [status, orderId]
+        );
+        
+        // Create notification for buyer about status change
+        const statusMessages = {
+            'pending': 'Вашата нарачка е во очекување.',
+            'confirmed': 'Вашата нарачка е потврдена!',
+            'processing': 'Вашата нарачка се процесира.',
+            'shipped': 'Вашата нарачка е испратена!',
+            'delivered': 'Вашата нарачка е доставена!',
+            'cancelled': 'Вашата нарачка е откажана.'
+        };
+        
+        await createNotification(
+            currentOrder.user_id,
+            'order_status_change',
+            'Промена на статус на нарачка',
+            statusMessages[status] || `Статусот на вашата нарачка е променет на ${status}.`,
+            orderId
         );
         
         await client.query('COMMIT');

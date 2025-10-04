@@ -13,6 +13,8 @@ const userRoutes = require('./routes/users');
 const cartRoutes = require('./routes/cart');
 const orderRoutes = require('./routes/orders');
 const reviewRoutes = require('./routes/reviews');
+const { router: notificationRoutes } = require('./routes/notifications');
+const favoritesRoutes = require('./routes/favorites');
 const { connectDB } = require('./config/database');
 
 const app = express();
@@ -74,6 +76,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/favorites', favoritesRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

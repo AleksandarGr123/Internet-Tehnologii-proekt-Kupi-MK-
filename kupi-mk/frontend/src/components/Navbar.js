@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import CartIcon from './CartIcon';
 import CartSidebar from './CartSidebar';
+import NotificationBell from './NotificationBell';
 import logo from '../images/logo.jpg';
 
 const Navbar = () => {
@@ -62,6 +63,9 @@ const Navbar = () => {
           <div className="flex items-center space-x-4">
             {isAuthenticated() ? (
               <>
+                {/* Notifications Bell - only show when logged in */}
+                <NotificationBell />
+                
                 {/* Cart Icon - only show when logged in */}
                 <CartIcon onClick={() => setIsCartOpen(true)} />
                 
@@ -104,6 +108,12 @@ const Navbar = () => {
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     >
                       Мои нарачки
+                    </Link>
+                    <Link
+                      to="/favorites"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      ❤️ Омилени
                     </Link>
                     {/* Seller Dashboard: only show for sellers */}
                     {user?.is_seller && (

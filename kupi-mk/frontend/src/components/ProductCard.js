@@ -1,14 +1,62 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import StarRating from './StarRating';
+import api from '../services/api';
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, onRemoveFavorite }) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [favLoading, setFavLoading] = useState(false);
+
+  const checkFavoriteStatus = useCallback(async () => {
+    if (!isAuthenticated() || !product.id) return;
+    
+    try {
+      const response = await api.get(`/favorites/check/${product.id}`);
+      setIsFavorited(response.data.isFavorited);
+    } catch (error) {
+      console.error('Error checking favorite status:', error);
+    }
+  }, [isAuthenticated, product.id]);
+
+  useEffect(() => {
+    checkFavoriteStatus();
+  }, [checkFavoriteStatus]);
+
+  const handleToggleFavorite = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!isAuthenticated()) {
+      navigate('/login');
+      return;
+    }
+
+    setFavLoading(true);
+    try {
+      if (isFavorited) {
+        await api.delete(`/favorites/${product.id}`);
+        setIsFavorited(false);
+        // If onRemoveFavorite callback exists (from Favorites page), call it
+        if (onRemoveFavorite) {
+          onRemoveFavorite(product.id);
+        }
+      } else {
+        await api.post(`/favorites/${product.id}`);
+        setIsFavorited(true);
+      }
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+      alert('Грешка при промена на омилени');
+    } finally {
+      setFavLoading(false);
+    }
+  };
   
   const getImageUrl = (imagePath) => {
     if (!imagePath) return '/placeholder-image.svg';
@@ -61,7 +109,29 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 group">
+    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 group relative">
+      {/* Favorite Button - Top Right Corner */}
+      <button
+        onClick={handleToggleFavorite}
+        disabled={favLoading}
+        className="absolute top-2 right-2 z-10 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors"
+        title={isFavorited ? 'Отстрани од омилени' : 'Додај во омилени'}
+      >
+        <svg
+          className={`w-6 h-6 ${isFavorited ? 'text-red-500 fill-current' : 'text-gray-400'} ${favLoading ? 'opacity-50' : ''}`}
+          fill={isFavorited ? 'currentColor' : 'none'}
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+          />
+        </svg>
+      </button>
+
       {/* Product Image and Info - Clickable Link */}
       <Link to={`/product/${product.id}`} className="block">
         <div className="aspect-w-16 aspect-h-9 bg-gray-200">
