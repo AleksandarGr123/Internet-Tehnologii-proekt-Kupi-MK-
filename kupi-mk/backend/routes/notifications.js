@@ -9,6 +9,7 @@ router.get('/', auth, async (req, res) => {
   try {
     const userId = req.user.userId;
     const unreadOnly = req.query.unread === 'true';
+    const readOnly = req.query.read === 'true';
 
     let query = `SELECT n.*, o.total_amount, o.status as order_status
        FROM notifications n
@@ -17,6 +18,8 @@ router.get('/', auth, async (req, res) => {
     
     if (unreadOnly) {
       query += ' AND n.is_read = FALSE';
+    } else if (readOnly) {
+      query += ' AND n.is_read = TRUE';
     }
     
     query += ' ORDER BY n.created_at DESC LIMIT 50';
@@ -108,7 +111,7 @@ router.delete('/:id', auth, async (req, res) => {
   }
 });
 
-// Helper function to create a notification (used by other routes)
+// Helper function to create a notification (for seller)
 const createNotification = async (userId, type, title, message, orderId = null) => {
   try {
     const result = await pool.query(

@@ -21,20 +21,20 @@ const NotificationBell = () => {
 
   const playNotificationSound = useCallback(() => {
     try {
-      console.log('🔊 Playing notification sound...');
+      console.log(' Playing notification sound...');
       if (audioRef.current) {
         audioRef.current();
-        console.log('✅ Sound played successfully');
+        console.log(' Sound played successfully');
       } else {
-        console.log('❌ Audio ref is null');
+        console.log(' Audio ref is null');
       }
     } catch (err) {
-      console.log('❌ Audio play failed:', err);
+      console.log(' Audio play failed:', err);
     }
   }, []);
 
   const showBrowserNotification = useCallback((title, body) => {
-    console.log('🔔 Showing browser notification:', title, body);
+    console.log(' Showing browser notification:', title, body);
     if ('Notification' in window && Notification.permission === 'granted') {
       const notification = new Notification(title, {
         body: body,
@@ -51,9 +51,9 @@ const NotificationBell = () => {
 
       // Auto close after 5 seconds
       setTimeout(() => notification.close(), 5000);
-      console.log('✅ Browser notification shown');
+      console.log(' Browser notification shown');
     } else {
-      console.log('❌ Notification permission not granted or not supported');
+      console.log(' Notification permission not granted or not supported');
     }
   }, []);
 
@@ -64,11 +64,11 @@ const NotificationBell = () => {
       const unreadNotifications = response.data;
       const newCount = unreadNotifications.length;
       
-      console.log('📊 Unread notifications:', newCount, 'Last ID:', lastNotificationIdRef.current, 'IsInitial:', isInitialLoadRef.current);
+      console.log(' Unread notifications:', newCount, 'Last ID:', lastNotificationIdRef.current, 'IsInitial:', isInitialLoadRef.current);
       
       // Skip notification on initial load
       if (isInitialLoadRef.current) {
-        console.log('⏭️ Skipping initial load');
+        console.log(' Skipping initial load');
         isInitialLoadRef.current = false;
         if (unreadNotifications.length > 0) {
           lastNotificationIdRef.current = unreadNotifications[0].id;
@@ -82,7 +82,7 @@ const NotificationBell = () => {
         const latestNotification = unreadNotifications[0];
         
         if (lastNotificationIdRef.current !== null && latestNotification.id !== lastNotificationIdRef.current) {
-          console.log('🆕 New notification detected! ID:', latestNotification.id, 'Previous ID:', lastNotificationIdRef.current);
+          console.log('New notification detected! ID:', latestNotification.id, 'Previous ID:', lastNotificationIdRef.current);
           playNotificationSound();
           showBrowserNotification(
             latestNotification.title,
@@ -100,7 +100,7 @@ const NotificationBell = () => {
   }, [playNotificationSound, showBrowserNotification]);
 
   useEffect(() => {
-    console.log('🚀 NotificationBell mounted');
+    console.log(' NotificationBell mounted');
     
     // Request notification permission on mount
     requestNotificationPermission();
@@ -128,16 +128,16 @@ const NotificationBell = () => {
     
     try {
       audioRef.current = createNotificationSound();
-      console.log('✅ Audio context created');
+      console.log('Audio context created');
     } catch (err) {
-      console.log('❌ Audio context not supported:', err);
+      console.log('Audio context not supported:', err);
     }
     
     fetchUnreadCount();
     // Poll for new notifications every 30 seconds
     const interval = setInterval(fetchUnreadCount, 30000);
     return () => {
-      console.log('🛑 NotificationBell unmounted');
+      console.log('NotificationBell unmounted');
       clearInterval(interval);
     };
   }, [fetchUnreadCount]);
@@ -172,9 +172,16 @@ const NotificationBell = () => {
       ));
       setUnreadCount(prev => Math.max(0, prev - 1));
       
-      // Navigate to order details if it's an order notification
-      if (notification.order_id) {
-        navigate(`/orders/${notification.order_id}`);
+      // Navigate based on notification type
+      if (notification.type === 'new_order') {
+        // Seller notification - go to seller dashboard
+        navigate('/seller-dashboard');
+      } else if (notification.type === 'order_status_change') {
+        // Buyer notification - go to order history
+        navigate('/orders');
+      } else if (notification.order_id) {
+        // Fallback: if there's an order_id, go to orders
+        navigate('/orders');
       }
       
       setShowDropdown(false);
@@ -261,7 +268,7 @@ const NotificationBell = () => {
                   onClick={handleMarkAllRead}
                   className="text-sm text-primary-600 hover:text-primary-700"
                 >
-                  Označи сè како прочитано
+                  Oзначи сè како прочитано
                 </button>
               )}
             </div>

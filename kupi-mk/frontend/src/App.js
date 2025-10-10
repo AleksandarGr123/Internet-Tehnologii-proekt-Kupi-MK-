@@ -18,6 +18,7 @@ import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import SellerDashboard from './pages/SellerDashboard';
 import Favorites from './pages/Favorites';
+import Notifications from './pages/Notifications';
 import ProtectedRoute from './components/ProtectedRoute';
 import SellerRoute from './components/SellerRoute';
 
@@ -81,6 +82,14 @@ function App() {
                   element={
                     <ProtectedRoute>
                       <Favorites />
+                    </ProtectedRoute>
+                  } 
+                />
+                <Route 
+                  path="/notifications" 
+                  element={
+                    <ProtectedRoute>
+                      <Notifications />
                     </ProtectedRoute>
                   } 
                 />
