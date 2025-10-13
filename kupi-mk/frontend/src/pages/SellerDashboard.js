@@ -69,7 +69,7 @@ const SellerDashboard = () => {
     };
     
 
-     // returns next possible statuses for an order based on its current status
+    // returns next possible statuses for an order based on its current status
     const getAvailableStatuses = (currentStatus) => {
         const statusFlow = {
             'pending': ['confirmed', 'cancelled'],
