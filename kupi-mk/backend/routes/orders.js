@@ -3,6 +3,7 @@ const router = express.Router();
 const { pool } = require('../config/database');
 const { auth } = require('../middleware/auth');
 const { createNotification } = require('./notifications');
+const { sendMail } = require('../utils/mailer');
 
 // =============================
 // Orders Routes
@@ -111,13 +112,52 @@ router.post('/checkout', auth, async (req, res) => {
             const sellerTotal = sellerItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
             const itemCount = sellerItems.length;
             
+            const notificationMessage = `Имате нова нарачка за ${itemCount} ${itemCount === 1 ? 'производ' : 'производи'} во вредност од ${sellerTotal.toFixed(2)} ден.`;
+            
             await createNotification(
                 sellerId,
                 'new_order',
                 'Нова нарачка!',
-                `Имате нова нарачка за ${itemCount} ${itemCount === 1 ? 'производ' : 'производи'} во вредност од ${sellerTotal.toFixed(2)} ден.`,
+                notificationMessage,
                 order.id
             );
+            
+            // Send email to seller
+            const sellerResult = await pool.query('SELECT email, first_name FROM users WHERE id = $1', [sellerId]);
+            if (sellerResult.rows.length > 0) {
+                const seller = sellerResult.rows[0];
+                const productsList = sellerItems.map(item => 
+                    `<li>${item.title} - ${item.quantity} x ${item.price} ден = ${(item.quantity * item.price).toFixed(2)} ден</li>`
+                ).join('');
+                
+                sendMail({
+                    to: seller.email,
+                    subject: `🛍️ Нова нарачка #${order.id} - Kupi.mk`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                            <h2 style="color: #2563eb;">Здраво ${seller.first_name}!</h2>
+                            <p>Имате нова нарачка! 🎉</p>
+                            <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                                <h3>Детали за нарачката:</h3>
+                                <p><strong>Број на нарачка:</strong> #${order.id}</p>
+                                <p><strong>Вкупно:</strong> ${sellerTotal.toFixed(2)} ден</p>
+                                <p><strong>Производи:</strong></p>
+                                <ul>${productsList}</ul>
+                            </div>
+                            <p>
+                                <a href="${process.env.FRONTEND_URL}/seller-dashboard" 
+                                   style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+                                    Погледни ги сите нарачки
+                                </a>
+                            </p>
+                            <p style="color: #6b7280; font-size: 14px; margin-top: 30px;">
+                                Ова е автоматска порака од Kupi.mk
+                            </p>
+                        </div>
+                    `,
+                    text: `Здраво ${seller.first_name}! ${notificationMessage} Погледни на: ${process.env.FRONTEND_URL}/seller-dashboard`
+                }).catch(err => console.error('Email send error:', err));
+            }
         }
         
         res.json({
@@ -530,13 +570,55 @@ router.put('/admin/:orderId/status', auth, async (req, res) => {
             'cancelled': 'Вашата нарачка е откажана.'
         };
         
+        const notificationMessage = statusMessages[status] || `Статусот на вашата нарачка е променет на ${status}.`;
+        
         await createNotification(
             currentOrder.user_id,
             'order_status_change',
             'Промена на статус на нарачка',
-            statusMessages[status] || `Статусот на вашата нарачка е променет на ${status}.`,
+            notificationMessage,
             orderId
         );
+        
+        // Send email to buyer
+        const buyerResult = await pool.query('SELECT email, first_name FROM users WHERE id = $1', [currentOrder.user_id]);
+        if (buyerResult.rows.length > 0) {
+            const buyer = buyerResult.rows[0];
+            const statusEmojis = {
+                'confirmed': '✅',
+                'processing': '⚙️',
+                'shipped': '🚚',
+                'delivered': '📦',
+                'cancelled': '❌',
+                'pending': '⏳'
+            };
+            
+            sendMail({
+                to: buyer.email,
+                subject: `${statusEmojis[status] || '📋'} Промена на статус - Нарачка #${orderId}`,
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                        <h2 style="color: #2563eb;">Здраво ${buyer.first_name}!</h2>
+                        <p>Статусот на вашата нарачка е променет.</p>
+                        <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                            <p><strong>Број на нарачка:</strong> #${orderId}</p>
+                            <p><strong>Нов статус:</strong> <span style="color: #2563eb; font-weight: bold;">${statusEmojis[status] || ''} ${status.toUpperCase()}</span></p>
+                            <p style="margin-top: 15px;">${notificationMessage}</p>
+                        </div>
+                        <p>
+                            <a href="${process.env.FRONTEND_URL}/orders" 
+                               style="background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
+                                Погледни ја мојата нарачка
+                            </a>
+                        </p>
+                        <p style="color: #6b7280; font-size: 14px; margin-top: 30px;">
+                            Ова е автоматска порака од Kupi.mk
+                        </p>
+                    </div>
+                `,
+                text: `Здраво ${buyer.first_name}! ${notificationMessage} Погледни на: ${process.env.FRONTEND_URL}/orders`
+            }).catch(err => console.error('Email send error:', err));
+        }
         
         await client.query('COMMIT');
         
